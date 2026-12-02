@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { StorageError } from './workspaceStorage.ts';
@@ -21,7 +22,7 @@ export function createExportStore(directory: string): ExportStore {
 
             await mkdir(directory, { recursive: true });
             const file = path.join(directory, fileName);
-            const temporaryFile = path.join(directory, `.${fileName}.${process.pid}.tmp`);
+            const temporaryFile = path.join(directory, `.${fileName}.${randomUUID()}.tmp`);
             await writeFile(temporaryFile, content.endsWith('\n') ? content : `${content}\n`, 'utf8');
             await rename(temporaryFile, file);
             return file;

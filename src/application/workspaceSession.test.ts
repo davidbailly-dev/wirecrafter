@@ -4,11 +4,32 @@ import { createBoardStore } from './boardStore';
 import type { WorkspaceRepository } from './workspaceRepository';
 import { AUTOSAVE_DELAY_MS, createWorkspaceSession } from './workspaceSession';
 
+/** Réglages modifiables pendant un test pour simuler un serveur en panne ou lent. */
+interface MemoryBehavior {
+    failSaves: boolean;
+    failRemove: boolean;
+    /** Attendue avant de répondre à un load / un remove. */
+    loadGate: Promise<void> | null;
+    removeGate: Promise<void> | null;
+    /** Faux quand le workspace est trop gros pour une sauvegarde à la fermeture. */
+    unloadFits: boolean;
+}
+
+function createGate() {
+    let open!: () => void;
+    const promise = new Promise<void>((resolve) => {
+        open = resolve;
+    });
+    return { promise, open };
+}
+
 function createMemoryRepository(initial: Workspace[] = [], templates: Workspace[] = []) {
     const files = new Map(initial.map((workspace) => [workspace.id, workspace]));
     const updatedAt = new Map<string, string>(initial.map((workspace, index) => [workspace.id, `2026-01-0${index + 1}`]));
     const saves: Workspace[] = [];
+    const unloadSaves: Workspace[] = [];
     const trash: string[] = [];
+    const behavior: MemoryBehavior = { failSaves: false, failRemove: false, loadGate: null, removeGate: null, unloadFits: true };
     let clock = 0;
 
     const summarize = (workspace: Workspace) => ({
@@ -21,24 +42,33 @@ function createMemoryRepository(initial: Workspace[] = [], templates: Workspace[
         list: async () =>
             [...files.values()].map(summarize).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
         load: async (id) => {
+            await behavior.loadGate;
             const workspace = files.get(id);
             if (!workspace) throw new Error(`introuvable : ${id}`);
             return workspace;
         },
         save: async (workspace) => {
+            if (behavior.failSaves) throw new Error('Serveur indisponible');
             files.set(workspace.id, workspace);
             updatedAt.set(workspace.id, `2027-01-01T00:00:${String(++clock).padStart(2, '0')}`);
             saves.push(workspace);
             return summarize(workspace);
         },
+        saveOnUnload: (workspace) => {
+            if (!behavior.unloadFits) return false;
+            unloadSaves.push(workspace);
+            return true;
+        },
         remove: async (id) => {
+            await behavior.removeGate;
+            if (behavior.failRemove) throw new Error('Suppression impossible');
             files.delete(id);
             trash.push(id);
         },
         listTemplates: async () => templates.map(summarize),
         loadTemplate: async (id) => templates.find((template) => template.id === id)!,
     };
-    return { repository, files, saves, trash };
+    return { repository, files, saves, unloadSaves, trash, behavior };
 }
 
 function createMemoryStorage(initial: Record<string, string> = {}) {
@@ -192,5 +222,114 @@ describe('workspaceSession', () => {
         expect(created.name).toBe('Démo 2');
         expect(created.boards).toEqual(template.boards);
         expect(saves.at(-1)).toBe(created);
+    });
+
+    describe('when the save fails', () => {
+        it('stays on the current workspace instead of opening another one', async () => {
+            const { session, files, boardStore, behavior } = setup([createWorkspace('a', 'A'), createWorkspace('b', 'B')]);
+            await session.getState().initialize();
+            const currentId = boardStore.getState().workspace.id;
+            const otherId = currentId === 'a' ? 'b' : 'a';
+
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+            behavior.failSaves = true;
+            await session.getState().openWorkspace(otherId);
+
+            expect(boardStore.getState().workspace.id).toBe(currentId);
+            expect(boardStore.getState().workspace.boards[0].elements).toHaveLength(1);
+            expect(session.getState().saveStatus).toBe('error');
+            expect(session.getState().errorMessage).toBe('Serveur indisponible');
+
+            behavior.failSaves = false;
+            await session.getState().openWorkspace(otherId);
+            expect(files.get(currentId)!.boards[0].elements).toHaveLength(1);
+            expect(boardStore.getState().workspace.id).toBe(otherId);
+        });
+
+        it('does not create a new workspace', async () => {
+            const { session, boardStore, behavior } = setup([createWorkspace('ws', 'Projet')]);
+            await session.getState().initialize();
+
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+            behavior.failSaves = true;
+            await session.getState().createWorkspace();
+
+            expect(boardStore.getState().workspace.id).toBe('ws');
+            expect(boardStore.getState().workspace.boards[0].elements).toHaveLength(1);
+            expect(session.getState().saveStatus).toBe('error');
+            expect(session.getState().workspaces).toHaveLength(1);
+        });
+    });
+
+    describe('while the current workspace is being deleted', () => {
+        it('never saves it again, even when it is modified before the next one is shown', async () => {
+            const { session, files, saves, boardStore, behavior } = setup([createWorkspace('a', 'A'), createWorkspace('b', 'B')]);
+            await session.getState().initialize();
+            const currentId = boardStore.getState().workspace.id;
+            const load = createGate();
+            behavior.loadGate = load.promise;
+
+            const deletion = session.getState().deleteWorkspace(currentId);
+            await vi.advanceTimersByTimeAsync(0);
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+            await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+            load.open();
+            await deletion;
+
+            expect(saves.map((workspace) => workspace.id)).not.toContain(currentId);
+            expect(files.has(currentId)).toBe(false);
+            expect(boardStore.getState().workspace.id).not.toBe(currentId);
+        });
+
+        it('saves the changes made meanwhile when the deletion fails', async () => {
+            const { session, files, boardStore, behavior } = setup([createWorkspace('ws', 'Projet')]);
+            await session.getState().initialize();
+            const remove = createGate();
+            behavior.removeGate = remove.promise;
+            behavior.failRemove = true;
+
+            const deletion = session.getState().deleteWorkspace('ws');
+            await vi.advanceTimersByTimeAsync(0);
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+            await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS * 2);
+            expect(files.get('ws')!.boards[0].elements).toHaveLength(0);
+
+            remove.open();
+            await deletion;
+            expect(session.getState().errorMessage).toBe('Suppression impossible');
+
+            await vi.advanceTimersByTimeAsync(AUTOSAVE_DELAY_MS);
+            expect(files.get('ws')!.boards[0].elements).toHaveLength(1);
+            expect(session.getState().saveStatus).toBe('saved');
+        });
+    });
+
+    describe('when the tab is closing', () => {
+        it('sends nothing and asks nothing when everything is saved', async () => {
+            const { session, unloadSaves } = setup([createWorkspace('ws', 'Projet')]);
+            await session.getState().initialize();
+
+            expect(session.getState().flushOnUnload()).toBe(false);
+            expect(unloadSaves).toHaveLength(0);
+        });
+
+        it('sends the pending changes', async () => {
+            const { session, unloadSaves, boardStore } = setup([createWorkspace('ws', 'Projet')]);
+            await session.getState().initialize();
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+
+            expect(session.getState().flushOnUnload()).toBe(false);
+            expect(unloadSaves).toEqual([boardStore.getState().workspace]);
+        });
+
+        it('asks for confirmation when the pending changes cannot be sent', async () => {
+            const { session, unloadSaves, boardStore, behavior } = setup([createWorkspace('ws', 'Projet')]);
+            await session.getState().initialize();
+            boardStore.getState().addElement('button', { x: 100, y: 100 }, 'exact');
+            behavior.unloadFits = false;
+
+            expect(session.getState().flushOnUnload()).toBe(true);
+            expect(unloadSaves).toHaveLength(0);
+        });
     });
 });

@@ -1,6 +1,9 @@
 import type { WorkspaceRepository, WorkspaceSummary } from '../application/workspaceRepository';
 import { deserializeWorkspace, serializeWorkspace } from './workspaceSerializer';
 
+/** Les navigateurs refusent une requête `keepalive` dont le corps dépasse 64 Kio. */
+export const KEEPALIVE_MAX_BODY_BYTES = 64 * 1024;
+
 /** WorkspaceRepository backed by the dev server API (server/workspaceApiPlugin.ts). */
 export function createHttpWorkspaceRepository(baseUrl = '/api'): WorkspaceRepository {
     async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -30,12 +33,19 @@ export function createHttpWorkspaceRepository(baseUrl = '/api'): WorkspaceReposi
     return {
         list: () => request<WorkspaceSummary[]>('/workspaces'),
         load: async (id) => deserializeWorkspace(await request(workspaceUrl(id))),
-        save: (workspace, options) =>
+        save: (workspace) =>
             request<WorkspaceSummary>(workspaceUrl(workspace.id), {
                 method: 'PUT',
                 body: JSON.stringify(serializeWorkspace(workspace)),
-                keepalive: options?.keepalive,
             }),
+        saveOnUnload: (workspace) => {
+            const body = JSON.stringify(serializeWorkspace(workspace));
+            if (new TextEncoder().encode(body).length > KEEPALIVE_MAX_BODY_BYTES) return false;
+            request(workspaceUrl(workspace.id), { method: 'PUT', body, keepalive: true }).catch((error: unknown) => {
+                console.warn('[wirecrafter] Sauvegarde à la fermeture échouée :', error);
+            });
+            return true;
+        },
         remove: (id) => request<void>(workspaceUrl(id), { method: 'DELETE' }),
         listTemplates: () => request<WorkspaceSummary[]>('/templates'),
         loadTemplate: async (id) => deserializeWorkspace(await request(`/templates/${encodeURIComponent(id)}`)),

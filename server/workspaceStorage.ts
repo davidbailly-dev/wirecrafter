@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
@@ -69,6 +70,21 @@ export function createDirectoryStore(directory: string, options: DirectoryStoreO
         if (options.readOnly) throw new StorageError('Ce dossier est en lecture seule', 405);
     };
 
+    /**
+     * Les écritures et suppressions d'un même id passent une par une, dans l'ordre d'arrivée :
+     * une sauvegarde envoyée à la fermeture de l'onglet ne se mélange pas avec un autosave encore en cours.
+     */
+    const queues = new Map<string, Promise<unknown>>();
+    const serialized = <T>(id: string, task: () => Promise<T>): Promise<T> => {
+        const result = (queues.get(id) ?? Promise.resolve()).then(task);
+        const tail = result.catch(() => undefined);
+        queues.set(id, tail);
+        void tail.then(() => {
+            if (queues.get(id) === tail) queues.delete(id);
+        });
+        return result;
+    };
+
     return {
         list: async () => {
             let fileNames: string[];
@@ -110,43 +126,51 @@ export function createDirectoryStore(directory: string, options: DirectoryStoreO
             if (!isEnvelope(document) || document.id !== id) {
                 throw new StorageError('Document de workspace invalide', 400);
             }
-
-            const now = new Date().toISOString();
-            let createdAt = now;
-            try {
-                const existing = JSON.parse(await readFile(file, 'utf8'));
-                if (typeof existing?.createdAt === 'string') createdAt = existing.createdAt;
-            } catch {
-                // New workspace.
-            }
-
-            // Stable key order for readable files and diffs.
-            const { format, version, name, boards, id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = document;
-            const content = { format, version, id, name, createdAt, updatedAt: now, ...rest, boards };
-
-            // Atomic write: a crash never leaves a half-written file.
-            await mkdir(directory, { recursive: true });
-            const temporaryFile = path.join(directory, `.${id}.${process.pid}.tmp`);
-            await writeFile(temporaryFile, `${JSON.stringify(content, null, JSON_INDENT)}\n`, 'utf8');
-            await rename(temporaryFile, file);
-
-            return { id, name, updatedAt: now };
+            return serialized(id, () => writeDocument(file, id, document));
         },
 
         trash: async (id) => {
             assertWritable();
             const file = fileOf(id);
-            try {
-                await stat(file);
-            } catch (error) {
-                if (isMissingFile(error)) throw new StorageError(`Workspace introuvable : ${id}`, 404);
-                throw error;
-            }
-            if (!options.trashDirectory) throw new StorageError('Aucune corbeille configurée', 500);
-
-            await mkdir(options.trashDirectory, { recursive: true });
-            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-            await rename(file, path.join(options.trashDirectory, `${id}--${stamp}.json`));
+            return serialized(id, () => trashFile(file, id));
         },
     };
+
+    async function writeDocument(file: string, id: string, document: Envelope): Promise<StoredSummary> {
+        const now = new Date().toISOString();
+        let createdAt = now;
+        try {
+            const existing = JSON.parse(await readFile(file, 'utf8'));
+            if (typeof existing?.createdAt === 'string') createdAt = existing.createdAt;
+        } catch {
+            // New workspace.
+        }
+
+        // Stable key order for readable files and diffs.
+        const { format, version, name, boards, id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = document;
+        const content = { format, version, id, name, createdAt, updatedAt: now, ...rest, boards };
+
+        // Écriture atomique : un crash ne laisse jamais un fichier à moitié écrit.
+        // Nom unique par écriture : deux requêtes simultanées ne partagent jamais le même fichier temporaire.
+        await mkdir(directory, { recursive: true });
+        const temporaryFile = path.join(directory, `.${id}.${randomUUID()}.tmp`);
+        await writeFile(temporaryFile, `${JSON.stringify(content, null, JSON_INDENT)}\n`, 'utf8');
+        await rename(temporaryFile, file);
+
+        return { id, name, updatedAt: now };
+    }
+
+    async function trashFile(file: string, id: string): Promise<void> {
+        try {
+            await stat(file);
+        } catch (error) {
+            if (isMissingFile(error)) throw new StorageError(`Workspace introuvable : ${id}`, 404);
+            throw error;
+        }
+        if (!options.trashDirectory) throw new StorageError('Aucune corbeille configurée', 500);
+
+        await mkdir(options.trashDirectory, { recursive: true });
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        await rename(file, path.join(options.trashDirectory, `${id}--${stamp}.json`));
+    }
 }

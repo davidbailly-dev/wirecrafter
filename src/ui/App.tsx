@@ -13,7 +13,10 @@ export function App() {
     useEffect(() => {
         const session = useWorkspaceSession.getState();
         void session.initialize();
-        const handleBeforeUnload = () => session.flushOnUnload();
+        const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+            // Modifications impossibles à envoyer : le navigateur demande à l'utilisateur de rester sur la page.
+            if (session.flushOnUnload()) event.preventDefault();
+        };
         window.addEventListener('beforeunload', handleBeforeUnload);
         return () => window.removeEventListener('beforeunload', handleBeforeUnload);
     }, []);

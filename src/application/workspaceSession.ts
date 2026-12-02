@@ -31,10 +31,13 @@ export interface WorkspaceSessionState {
     renameWorkspace: (id: string, name: string) => Promise<void>;
     /** Moves the workspace to the trash; opens another one if it was the current one. */
     deleteWorkspace: (id: string) => Promise<void>;
-    /** Saves pending changes now. */
-    flush: () => Promise<void>;
-    /** Best-effort save when the tab is closing. */
-    flushOnUnload: () => void;
+    /** Enregistre tout de suite les modifications en attente. Renvoie `false` si l'enregistrement a échoué. */
+    flush: () => Promise<boolean>;
+    /**
+     * Sauvegarde de dernière chance à la fermeture de l'onglet.
+     * Renvoie `true` quand des modifications n'ont pas pu être envoyées : la page doit alors demander confirmation.
+     */
+    flushOnUnload: () => boolean;
 }
 
 interface KeyValueStorage {
@@ -55,7 +58,9 @@ export function createWorkspaceSession(
     let lastSaved: Workspace | null = null;
     let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
     /** Saves run one after the other, so that an older state never overwrites a newer one. */
-    let saveQueue: Promise<void> = Promise.resolve();
+    let saveQueue: Promise<boolean> = Promise.resolve(true);
+    /** Workspaces supprimés (ou en cours de suppression) : plus jamais enregistrés, pour ne pas les recréer. */
+    const removedIds = new Set<string>();
     let initialization: Promise<void> | null = null;
 
     const cancelAutosave = () => {
@@ -69,17 +74,20 @@ export function createWorkspaceSession(
         const upsertSummary = (summary: WorkspaceSummary) =>
             set((state) => ({ workspaces: [summary, ...state.workspaces.filter((other) => other.id !== summary.id)] }));
 
-        const save = (workspace: Workspace): Promise<void> => {
+        /** Renvoie `false` si l'enregistrement a échoué (l'erreur est alors affichée). */
+        const save = (workspace: Workspace): Promise<boolean> => {
             saveQueue = saveQueue.then(async () => {
-                if (workspace === lastSaved) return;
+                if (workspace === lastSaved || removedIds.has(workspace.id)) return true;
                 set({ saveStatus: 'saving' });
                 try {
                     upsertSummary(await repository.save(workspace));
                     lastSaved = workspace;
                     const isUpToDate = boardStore.getState().workspace === workspace;
                     set({ saveStatus: isUpToDate ? 'saved' : 'pending', errorMessage: null });
+                    return true;
                 } catch (error) {
                     fail(error);
+                    return false;
                 }
             });
             return saveQueue;
@@ -131,7 +139,8 @@ export function createWorkspaceSession(
             openWorkspace: async (id) => {
                 if (!get().isReady || boardStore.getState().workspace.id === id) return;
                 try {
-                    await get().flush();
+                    // Sans enregistrement réussi, on reste sur le workspace courant pour ne pas perdre ses modifications.
+                    if (!(await get().flush())) return;
                     show(await repository.load(id));
                 } catch (error) {
                     fail(error);
@@ -141,7 +150,7 @@ export function createWorkspaceSession(
             createWorkspace: async (templateId) => {
                 if (!get().isReady) return;
                 try {
-                    await get().flush();
+                    if (!(await get().flush())) return;
                     if (templateId) {
                         const template = await repository.loadTemplate(templateId);
                         await showAndSave({ ...template, id: generateId(), name: nameFor(template.name) });
@@ -175,7 +184,16 @@ export function createWorkspaceSession(
                 try {
                     if (isCurrent) cancelAutosave();
                     await saveQueue;
-                    await repository.remove(id);
+                    // Une modification faite pendant la suppression ne doit pas recréer le fichier.
+                    removedIds.add(id);
+                    try {
+                        await repository.remove(id);
+                    } catch (error) {
+                        removedIds.delete(id);
+                        // Les modifications ignorées pendant la tentative doivent de nouveau être enregistrées.
+                        if (isCurrent && boardStore.getState().workspace !== lastSaved) scheduleAutosave();
+                        throw error;
+                    }
                     set((state) => ({ workspaces: state.workspaces.filter((summary) => summary.id !== id) }));
                     if (!isCurrent) return;
 
@@ -188,15 +206,15 @@ export function createWorkspaceSession(
             },
 
             flush: async () => {
-                if (!get().isReady) return;
+                if (!get().isReady) return true;
                 cancelAutosave();
-                await save(boardStore.getState().workspace);
+                return save(boardStore.getState().workspace);
             },
 
             flushOnUnload: () => {
                 const { workspace } = boardStore.getState();
-                if (!get().isReady || workspace === lastSaved) return;
-                repository.save(workspace, { keepalive: true }).catch(() => undefined);
+                if (!get().isReady || workspace === lastSaved || removedIds.has(workspace.id)) return false;
+                return !repository.saveOnUnload(workspace);
             },
         };
     });
