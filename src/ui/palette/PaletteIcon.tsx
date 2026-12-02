@@ -83,6 +83,12 @@ const ICONS: Record<ElementType, ReactNode> = {
             <path d="M5 13h18M8 17h12M8 20.5h8" />
         </>
     ),
+    accordion: (
+        <>
+            <rect x="3" y="4" width="22" height="20" rx="2" />
+            <path d="M3 11h22M6.5 7.5h8M18.5 6.5l2 2 2-2M3 17.5h22M6.5 21h8" />
+        </>
+    ),
     list: (
         <>
             <path d="M10 8h14M10 14h14M10 20h14" />

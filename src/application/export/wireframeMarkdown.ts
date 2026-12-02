@@ -3,6 +3,7 @@ import { FRAME_PRESETS } from '../../domain/board/Frame';
 import { buildReadingTree, type ReadingNode } from '../../domain/board/readingTree';
 import type { Workspace } from '../../domain/board/Workspace';
 import { parseDayDate } from '../../domain/element/dayDate';
+import { parseLabelValue } from '../../domain/element/labelValue';
 import { formatWheelDate, parseWheelDate } from '../../domain/element/dateWheels';
 import { ELEMENT_CATALOG, propertiesOf } from '../../domain/element/elementCatalog';
 import { isDatepickerOpen, isVerticalDivider } from '../../domain/element/elementVariants';
@@ -46,7 +47,10 @@ const LEGEND: Record<ElementType, string> = {
     image: 'emplacement d’image',
     navbar: 'barre de navigation horizontale : logo à gauche, liens à droite',
     card: 'carte : image en haut, titre et texte en dessous',
-    list: 'liste à puces',
+    accordion:
+        'section repliable : un en-tête (titre, valeur éventuelle alignée à droite, chevron) affiche ou masque au toucher le contenu indenté dessous ; '
+        + 'tout l’en-tête est cliquable, plusieurs sections peuvent être ouvertes en même temps, et son état (déplié ou replié) est indiqué',
+    list: 'liste à puces ; des lignes « libellé | valeur » forment une liste sans puces, valeur alignée à droite',
     table: 'tableau de données ; la première ligne est l’en-tête',
     icon: 'icône : nom d’une icône Lucide (https://lucide.dev/icons) ou caractère / emoji',
 };
@@ -96,10 +100,11 @@ const PROPERTY_VALUE_NAMES: { [K in ElementPropertyName]: Record<ElementProperty
         monthYear: 'roues : mois, année',
         dayMonthYear: 'roues : jour, mois, année',
     },
+    expanded: { open: 'déplié', closed: 'replié (seul l’en-tête est visible)' },
 };
 
-/** Propriétés indiquées même à leur valeur par défaut : l'état d'un switch, les roues d'une roulette. */
-const ALWAYS_DESCRIBED: ReadonlySet<ElementPropertyName> = new Set(['checked', 'wheels']);
+/** Propriétés indiquées même à leur valeur par défaut : l'état d'un switch ou d'un accordéon, les roues d'une roulette. */
+const ALWAYS_DESCRIBED: ReadonlySet<ElementPropertyName> = new Set(['checked', 'wheels', 'expanded']);
 
 /**
  * Propriétés de présentation supportées par le type, sauf celles à leur valeur par défaut
@@ -182,9 +187,21 @@ function describe(element: WireframeElement): Description {
             const text = description.join('\n').trim();
             return { summary: `Carte : image, titre ${quote(title)}${text ? `, texte ${quote(text)}` : ''}` };
         }
+        case 'accordion': {
+            const header = parseLabelValue(label);
+            return { summary: `Accordéon ${quote(header.label)}${header.value ? `, valeur ${quote(header.value)}` : ''}` };
+        }
         case 'list': {
             const items = splitLines(label);
-            return { summary: `Liste (${items.length} élément${items.length > 1 ? 's' : ''})`, details: items.map((item) => `- ${item}`) };
+            const count = `${items.length} élément${items.length > 1 ? 's' : ''}`;
+            if (!items.some((item) => parseLabelValue(item).value !== undefined)) {
+                return { summary: `Liste (${count})`, details: items.map((item) => `- ${item}`) };
+            }
+            const toDetail = (item: string) => {
+                const line = parseLabelValue(item);
+                return line.value ? `- ${line.label} | ${line.value}` : `- ${line.label}`;
+            };
+            return { summary: `Liste libellé | valeur (${count})`, details: items.map(toDetail) };
         }
         case 'table': {
             const [header = [], ...rows] = splitLines(label).map(splitCells);

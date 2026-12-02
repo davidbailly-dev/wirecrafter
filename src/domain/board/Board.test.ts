@@ -47,6 +47,19 @@ describe('Board', () => {
         expect(findElement(cleared, 'a')).not.toHaveProperty('purpose');
     });
 
+    it('reduces a closed accordion to its header, whatever its resizing, and restores its height when reopened', () => {
+        const board = addElement(createBoard('board', 'Écran 1'), createElement('accordion', { x: 200, y: 200 }, 375, 'a'));
+        expect(findElement(board, 'a')!.height).toBe(200);
+
+        const closed = updateElement(updateElement(board, 'a', { height: 320 }), 'a', { expanded: 'closed' });
+        expect(findElement(closed, 'a')!.height).toBe(48);
+        expect(updateElement(closed, 'a', { height: 160 })).toBe(closed);
+
+        const reopened = updateElement(closed, 'a', { expanded: 'open' });
+        expect(findElement(reopened, 'a')!.height).toBe(200);
+        expect(findElement(updateElement(reopened, 'a', { height: 320 }), 'a')!.height).toBe(320);
+    });
+
     it('removes elements', () => {
         expect(removeElements(boardWith('a', 'b', 'c'), ['a', 'c']).elements.map((e) => e.id)).toEqual(['b']);
     });

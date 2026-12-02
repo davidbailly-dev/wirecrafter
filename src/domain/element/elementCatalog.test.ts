@@ -6,6 +6,7 @@ describe('propertiesOf', () => {
         expect(propertiesOf('heading')).toEqual(['textAlign', 'color', 'scrollBehavior']);
         expect(propertiesOf('button')).toEqual(['state', 'scrollBehavior']);
         expect(propertiesOf('container')).toEqual(['overflow', 'scrollBehavior']);
+        expect(propertiesOf('accordion')).toEqual(['expanded', 'scrollBehavior']);
     });
 });
 

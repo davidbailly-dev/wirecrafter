@@ -239,6 +239,13 @@ const PROPERTY_FIELDS: { [K in ElementPropertyName]: PropertyFieldDefinition<K> 
             { value: 'lightGray', title: 'Gris clair', content: <ColorOption color={COLOR_CSS.lightGray} label="Clair" /> },
         ],
     },
+    expanded: {
+        label: 'Section',
+        options: [
+            { value: 'open', title: 'Dépliée : en-tête et contenu', content: 'Dépliée' },
+            { value: 'closed', title: 'Repliée : seul l’en-tête est affiché', content: 'Repliée' },
+        ],
+    },
     wheels: {
         label: 'Roues',
         render: (props) => <WheelsToggles {...props} />,
