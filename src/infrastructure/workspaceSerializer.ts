@@ -1,5 +1,5 @@
 import type { Board } from '../domain/board/Board';
-import { FRAME_PRESETS, type FramePresetId } from '../domain/board/Frame';
+import { isFramePresetId } from '../domain/board/Frame';
 import type { Workspace } from '../domain/board/Workspace';
 import { isElementType } from '../domain/element/elementCatalog';
 import {
@@ -144,12 +144,12 @@ function readProperties(record: Record<string, unknown>, where: string): Element
 function readBoard(value: unknown, where: string): Board {
     if (!isRecord(value)) fail(`${where} doit être un objet`);
     const frameId = readString(value, 'frameId', where);
-    if (!(frameId in FRAME_PRESETS)) fail(`${where}.frameId inconnu : ${frameId}`);
+    if (!isFramePresetId(frameId)) fail(`${where}.frameId inconnu : ${frameId}`);
     if (!Array.isArray(value.elements)) fail(`${where}.elements doit être une liste`);
     return {
         id: readString(value, 'id', where),
         name: readString(value, 'name', where),
-        frameId: frameId as FramePresetId,
+        frameId,
         ...readPageHeight(value, where),
         elements: value.elements
             .map((element, index) => readElement(element, `${where}.elements[${index}]`))

@@ -223,5 +223,6 @@ export function hasLabel(type: ElementType): boolean {
 }
 
 export function isElementType(value: string): value is ElementType {
-    return value in ELEMENT_CATALOG;
+    // `in` accepterait aussi les clés héritées d'Object.prototype (« constructor », « toString »…).
+    return Object.hasOwn(ELEMENT_CATALOG, value);
 }

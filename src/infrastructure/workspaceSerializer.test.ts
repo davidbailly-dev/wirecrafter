@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { addElement, setPageHeight } from '../domain/board/Board';
 import { createWorkspace, replaceBoard } from '../domain/board/Workspace';
 import { createElement } from '../domain/element/elementFactory';
@@ -35,6 +35,25 @@ describe('workspaceSerializer', () => {
         const file = serializeWorkspace(sampleWorkspace());
         const broken = { ...file, boards: [{ ...file.boards[0], frameId: 'watch' }] };
         expect(() => deserializeWorkspace(broken)).toThrow(/frameId/);
+    });
+
+    it('rejects a frame format named like a key of Object.prototype', () => {
+        const file = serializeWorkspace(sampleWorkspace());
+        for (const frameId of ['toString', 'constructor']) {
+            const broken = { ...file, boards: [{ ...file.boards[0], frameId }] };
+            expect(() => deserializeWorkspace(broken)).toThrow(/frameId/);
+        }
+    });
+
+    it('skips an element whose type is named like a key of Object.prototype', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const file = serializeWorkspace(sampleWorkspace());
+        const [element] = file.boards[0].elements;
+        const odd = { ...file, boards: [{ ...file.boards[0], elements: [{ ...element, type: 'constructor' }, element] }] };
+
+        expect(deserializeWorkspace(odd)).toEqual(sampleWorkspace());
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('constructor'));
+        warn.mockRestore();
     });
 
     it('round-trips the presentation properties and omits them when undefined', () => {
