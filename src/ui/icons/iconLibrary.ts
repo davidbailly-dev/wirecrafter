@@ -1,4 +1,5 @@
 import { icons, type LucideIcon } from 'lucide-react';
+import { normalizeText } from '../../domain/shared/textSearch';
 
 /**
  * Adaptateur au-dessus du jeu d'icônes Lucide.
@@ -75,13 +76,6 @@ const CURATED_KEYWORDS: [string, string][] = [
     ['Bookmark', 'signet enregistrer'],
     ['Play', 'lecture jouer vidéo'],
 ];
-
-function normalizeText(value: string): string {
-    return value
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/\p{Diacritic}/gu, '');
-}
 
 /** Clé de recherche insensible à la casse et aux séparateurs : « Arrow Right », « arrow-right », « ArrowRight ». */
 function compactKey(value: string): string {

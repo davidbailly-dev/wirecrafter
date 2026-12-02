@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addElement, changeFrame } from './Board';
+import { addElement, changeFrame, renameBoard } from './Board';
 import { createElement } from '../element/elementFactory';
 import {
     appendBoard,
@@ -12,6 +12,7 @@ import {
     removeBoard,
     renameWorkspace,
     replaceBoard,
+    searchBoards,
 } from './Workspace';
 
 function workspaceWith(...ids: string[]) {
@@ -99,5 +100,22 @@ describe('Workspace', () => {
         const workspace = createWorkspace('ws', 'Test', 'a');
         expect(renameWorkspace(workspace, '  Back-office ').name).toBe('Back-office');
         expect(renameWorkspace(workspace, '   ')).toBe(workspace);
+    });
+});
+
+describe('searchBoards', () => {
+    const workspace = ['Accueil', 'Paramètres du compte', 'Compte — Sécurité'].reduce(
+        (current, name, index) => replaceBoard(current, renameBoard(current.boards[index], name)),
+        workspaceWith('a', 'b', 'c'),
+    );
+
+    it('returns every board, in order, for a blank query', () => {
+        expect(order({ boards: searchBoards(workspace, ' ') })).toEqual(['a', 'b', 'c']);
+    });
+
+    it('keeps the boards whose name matches, in order', () => {
+        expect(order({ boards: searchBoards(workspace, 'compte') })).toEqual(['b', 'c']);
+        expect(order({ boards: searchBoards(workspace, 'securite compte') })).toEqual(['c']);
+        expect(searchBoards(workspace, 'profil')).toEqual([]);
     });
 });
