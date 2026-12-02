@@ -48,7 +48,17 @@ describe('buildReadingTree', () => {
         expect(shape(tree)).toEqual([`page > ${JSON.stringify(['card > ["inside-card"]', 'inside-page'])}`]);
     });
 
-    it('only containers and cards can hold other elements', () => {
+    it('nests the content of an open accordion, not the elements below a closed one', () => {
+        const tree = buildReadingTree([
+            element('food', 'accordion', 0, 0, 320, 200),
+            element('food-lines', 'list', 12, 60, 296, 120),
+            { ...element('home', 'accordion', 0, 216, 320, 48), expanded: 'closed' },
+            element('below', 'text', 0, 280, 320, 40),
+        ]);
+        expect(shape(tree)).toEqual(['food > ["food-lines"]', 'home', 'below']);
+    });
+
+    it('only containers, cards and accordions can hold other elements', () => {
         const tree = buildReadingTree([element('image', 'image', 0, 0, 500, 500), element('button', 'button', 10, 10, 100, 40)]);
         expect(tree.every((node) => node.kind !== 'element' || node.children.length === 0)).toBe(true);
     });

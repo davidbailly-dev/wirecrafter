@@ -1,4 +1,6 @@
+import { ACCORDION_HEADER_HEIGHT, isAccordionOpen } from '../../domain/element/accordion';
 import { isDatepickerOpen, isVerticalDivider } from '../../domain/element/elementVariants';
+import { parseLabelValue } from '../../domain/element/labelValue';
 import { MONTH_FULL_NAMES, MONTH_SHORT_NAMES, parseMonthYear, shiftMonth } from '../../domain/element/monthYear';
 import type { CSSProperties } from 'react';
 import { daysInMonth, parseDayDate } from '../../domain/element/dayDate';
@@ -139,6 +141,37 @@ function IconView({ element }: { element: WireframeElement }) {
         <div className="wf wf-icon" style={{ color, fontSize: size * 0.8 }}>
             {label}
         </div>
+    );
+}
+
+/** Section repliable : l'en-tête, puis la zone où sont posés les éléments de son contenu quand elle est dépliée. */
+function Accordion({ element }: { element: WireframeElement }) {
+    const { label, value } = parseLabelValue(element.label);
+    const isOpen = isAccordionOpen(element);
+    return (
+        <div className={`wf wf-accordion${isOpen ? ' wf-accordion--open' : ''}`}>
+            <div className="wf-accordion__header" style={{ height: ACCORDION_HEADER_HEIGHT }}>
+                <span className="wf-accordion__title">{label}</span>
+                {value && <span className="wf-accordion__value">{value}</span>}
+                <span className="wf-chevron wf-accordion__chevron" />
+            </div>
+        </div>
+    );
+}
+
+/** Liste à puces, ou lignes « libellé | valeur » sans puces dès qu'une ligne a une valeur. */
+function ListView({ label }: { label: string }) {
+    const items = splitLines(label).map(parseLabelValue);
+    const hasValues = items.some((item) => item.value !== undefined);
+    return (
+        <ul className={`wf wf-list${hasValues ? ' wf-list--values' : ''}`}>
+            {items.map((item, index) => (
+                <li key={index}>
+                    <span className="wf-list__label">{item.label}</span>
+                    {item.value && <span className="wf-list__value">{item.value}</span>}
+                </li>
+            ))}
+        </ul>
     );
 }
 
@@ -296,14 +329,11 @@ export function ElementView({ element }: { element: WireframeElement }) {
             );
         }
 
+        case 'accordion':
+            return <Accordion element={element} />;
+
         case 'list':
-            return (
-                <ul className="wf wf-list">
-                    {splitLines(label).map((item, index) => (
-                        <li key={index}>{item}</li>
-                    ))}
-                </ul>
-            );
+            return <ListView label={label} />;
 
         case 'table': {
             const [header = [], ...rows] = splitLines(label).map(splitCells);

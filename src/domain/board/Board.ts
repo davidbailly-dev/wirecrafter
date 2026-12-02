@@ -1,3 +1,4 @@
+import { fitAccordionHeight } from '../element/accordion';
 import { ELEMENT_CATALOG } from '../element/elementCatalog';
 import { GRID_SIZE, MIN_ELEMENT_SIZE, snapToGrid } from '../element/geometry';
 import { ELEMENT_PROPERTY_NAMES } from '../element/elementProperties';
@@ -87,7 +88,7 @@ export function updateElement(board: Board, id: string, patch: ElementPatch): Bo
     if (index < 0) return board;
 
     const current = board.elements[index];
-    const next = normalize({ ...current, ...patch });
+    const next = normalize(fitAccordionHeight(current, { ...current, ...patch }));
     if (isSameElement(current, next)) return board;
 
     const elements = [...board.elements];

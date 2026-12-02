@@ -33,7 +33,7 @@ Ouvre ensuite l'adresse affichée dans le terminal. Pour découvrir l'outil, cr�
 - **Contenu** : le texte réellement affiché par l'élément.
 - **Fonction** : une note invisible sur la maquette, qui explique à l'IA à quoi sert l'élément (« ouvre le formulaire d'ajout », « filtre la liste »…).
 
-L'imbrication est déduite de la disposition : un élément placé entièrement dans un conteneur ou une carte en devient l'enfant, et des éléments alignés horizontalement forment une ligne. Il n'y a rien à grouper à la main.
+L'imbrication est déduite de la disposition : un élément placé entièrement dans un conteneur, une carte ou un accordéon déplié en devient l'enfant, et des éléments alignés horizontalement forment une ligne. Il n'y a rien à grouper à la main. Un accordéon replié se réduit à son en-tête.
 
 ## Utilisation
 

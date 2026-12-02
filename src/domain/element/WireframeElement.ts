@@ -15,6 +15,7 @@ export type ElementType =
     | 'image'
     | 'navbar'
     | 'card'
+    | 'accordion'
     | 'list'
     | 'table'
     | 'icon';

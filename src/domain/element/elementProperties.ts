@@ -18,6 +18,8 @@ export const ELEMENT_PROPERTIES = {
     overflow: { values: ['none', 'vertical', 'horizontal'], defaultValue: 'none' },
     /** Roues d'une roulette de date : seules les combinaisons permises existent (cf. `dateWheels`). */
     wheels: { values: ['day', 'month', 'year', 'dayMonth', 'monthYear', 'dayMonthYear'], defaultValue: 'monthYear' },
+    /** État d'une section repliable : repliée, seul son en-tête est affiché (cf. `accordion`). */
+    expanded: { values: ['open', 'closed'], defaultValue: 'open' },
 } as const;
 
 export type ElementPropertyName = keyof typeof ELEMENT_PROPERTIES;

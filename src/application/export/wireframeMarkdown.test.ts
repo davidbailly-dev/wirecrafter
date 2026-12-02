@@ -133,6 +133,28 @@ describe('renderWireframeExport', () => {
         expect(content).toContain('- Bouton « Envoyer », désactivé (grisé, non cliquable) — 24,96 128×40');
     });
 
+    it('describes accordions with their state and content, and a list of label | value lines', () => {
+        const board: Board = {
+            id: 'budget',
+            name: 'Budget',
+            frameId: 'mobile',
+            elements: [
+                element('food', 'accordion', 24, 24, 327, 200, 'Alimentation | 320,00 €'),
+                element('lines', 'list', 36, 84, 303, 72, 'Courses | 120,00 €\nRestaurant | 200,00 €'),
+                { ...element('home', 'accordion', 24, 240, 327, 48, 'Logement'), expanded: 'closed' },
+            ],
+        };
+        const { content } = renderWireframeExport({ ...workspace, boards: [board] });
+        expect(content).toContain(
+            '- Accordéon « Alimentation », valeur « 320,00 € », déplié — 24,24 327×200\n'
+                + '  - Liste libellé | valeur (2 éléments) — 36,84 303×72\n'
+                + '    - Courses | 120,00 €\n'
+                + '    - Restaurant | 200,00 €\n'
+                + '- Accordéon « Logement », replié (seul l’en-tête est visible) — 24,240 327×48',
+        );
+        expect(content).toContain('- **Accordéon** : section repliable');
+    });
+
     it('describes a textarea with its multiline placeholder', () => {
         const board: Board = {
             id: 'contact',
