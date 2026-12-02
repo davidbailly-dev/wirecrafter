@@ -1,0 +1,97 @@
+import { create } from 'zustand';
+import type { Position } from '../../domain/element/WireframeElement';
+
+const MIN_ZOOM = 0.1;
+const MAX_ZOOM = 4;
+const FIT_PADDING = 48;
+
+interface ViewportState {
+    zoom: number;
+    panX: number;
+    panY: number;
+    viewportWidth: number;
+    viewportHeight: number;
+    isPanMode: boolean;
+    showGrid: boolean;
+
+    setViewportSize: (width: number, height: number) => void;
+    setPan: (x: number, y: number) => void;
+    panBy: (dx: number, dy: number) => void;
+    /** Zooms by a factor, keeping the given viewport point fixed. */
+    zoomAt: (factor: number, viewportX: number, viewportY: number) => void;
+    zoomBy: (factor: number) => void;
+    zoomTo: (zoom: number) => void;
+    /** Fits the given content width (starting at stage x = 0) in the viewport. */
+    fitContent: (contentWidth: number) => void;
+    /** Pans horizontally so that the stage range is visible, keeping the zoom. */
+    revealRange: (x: number, width: number) => void;
+    setPanMode: (isPanMode: boolean) => void;
+    toggleGrid: () => void;
+    /** Center of the visible area, in frame coordinates. */
+    getVisibleCenter: () => Position;
+}
+
+function clampZoom(zoom: number): number {
+    return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
+
+export const useViewport = create<ViewportState>()((set, get) => ({
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    viewportWidth: 0,
+    viewportHeight: 0,
+    isPanMode: false,
+    showGrid: true,
+
+    setViewportSize: (width, height) => set({ viewportWidth: width, viewportHeight: height }),
+
+    setPan: (x, y) => set({ panX: x, panY: y }),
+
+    panBy: (dx, dy) => set((state) => ({ panX: state.panX + dx, panY: state.panY + dy })),
+
+    zoomAt: (factor, viewportX, viewportY) => {
+        const { zoom, panX, panY } = get();
+        const nextZoom = clampZoom(zoom * factor);
+        const worldX = (viewportX - panX) / zoom;
+        const worldY = (viewportY - panY) / zoom;
+        set({ zoom: nextZoom, panX: viewportX - worldX * nextZoom, panY: viewportY - worldY * nextZoom });
+    },
+
+    zoomBy: (factor) => {
+        const { viewportWidth, viewportHeight, zoomAt } = get();
+        zoomAt(factor, viewportWidth / 2, viewportHeight / 2);
+    },
+
+    zoomTo: (zoom) => get().zoomBy(zoom / get().zoom),
+
+    fitContent: (contentWidth) => {
+        const { viewportWidth } = get();
+        const zoom = clampZoom(Math.min(1, (viewportWidth - FIT_PADDING * 2) / contentWidth));
+        set({ zoom, panX: (viewportWidth - contentWidth * zoom) / 2, panY: FIT_PADDING });
+    },
+
+    revealRange: (x, width) => {
+        const { viewportWidth, zoom } = get();
+        const fits = width * zoom <= viewportWidth - FIT_PADDING * 2;
+        set({ panX: fits ? viewportWidth / 2 - (x + width / 2) * zoom : FIT_PADDING - x * zoom });
+    },
+
+    setPanMode: (isPanMode) => set({ isPanMode }),
+
+    toggleGrid: () => set((state) => ({ showGrid: !state.showGrid })),
+
+    getVisibleCenter: () => {
+        const { zoom, panX, panY, viewportWidth, viewportHeight } = get();
+        return {
+            x: (viewportWidth / 2 - panX) / zoom,
+            y: (viewportHeight / 2 - panY) / zoom,
+        };
+    },
+}));
+
+// Hot-updating a store module would create a second store instance, while long-lived
+// listeners (keyboard shortcuts) keep the old one. Reload the page instead.
+if (import.meta.hot) {
+    import.meta.hot.accept(() => window.location.reload());
+}

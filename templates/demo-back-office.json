@@ -1,0 +1,184 @@
+{
+    "format": "wirecrafter/workspace",
+    "version": 1,
+    "id": "demo-back-office",
+    "name": "Démo — Back-office",
+    "boards": [
+        {
+            "id": "login",
+            "name": "Connexion",
+            "frameId": "mobile",
+            "elements": [
+                {
+                    "id": "login-heading",
+                    "type": "heading",
+                    "x": 24,
+                    "y": 96,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Connexion"
+                },
+                {
+                    "id": "login-intro",
+                    "type": "text",
+                    "x": 24,
+                    "y": 152,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Accède à ton espace d’administration."
+                },
+                {
+                    "id": "login-email",
+                    "type": "input",
+                    "x": 24,
+                    "y": 224,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Adresse e-mail"
+                },
+                {
+                    "id": "login-password",
+                    "type": "input",
+                    "x": 24,
+                    "y": 288,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Mot de passe"
+                },
+                {
+                    "id": "login-remember",
+                    "type": "switch",
+                    "x": 24,
+                    "y": 352,
+                    "width": 40,
+                    "height": 24,
+                    "label": ""
+                },
+                {
+                    "id": "login-remember-label",
+                    "type": "text",
+                    "x": 72,
+                    "y": 352,
+                    "width": 279,
+                    "height": 24,
+                    "label": "Se souvenir de moi"
+                },
+                {
+                    "id": "login-submit",
+                    "type": "button",
+                    "x": 24,
+                    "y": 408,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Se connecter"
+                },
+                {
+                    "id": "login-divider",
+                    "type": "divider",
+                    "x": 24,
+                    "y": 480,
+                    "width": 327,
+                    "height": 16,
+                    "label": "ou"
+                },
+                {
+                    "id": "login-sso",
+                    "type": "button",
+                    "x": 24,
+                    "y": 520,
+                    "width": 327,
+                    "height": 48,
+                    "label": "Continuer avec Google"
+                }
+            ]
+        },
+        {
+            "id": "dashboard",
+            "name": "Tableau de bord",
+            "frameId": "desktop",
+            "elements": [
+                {
+                    "id": "dash-navbar",
+                    "type": "navbar",
+                    "x": 0,
+                    "y": 0,
+                    "width": 1440,
+                    "height": 64,
+                    "label": "Back-office | Tableau de bord | Commandes | Clients | Réglages"
+                },
+                {
+                    "id": "dash-heading",
+                    "type": "heading",
+                    "x": 80,
+                    "y": 112,
+                    "width": 480,
+                    "height": 48,
+                    "label": "Tableau de bord"
+                },
+                {
+                    "id": "dash-period",
+                    "type": "datepicker",
+                    "x": 1120,
+                    "y": 116,
+                    "width": 240,
+                    "height": 40,
+                    "label": "Novembre 2026"
+                },
+                {
+                    "id": "dash-card-revenue",
+                    "type": "card",
+                    "x": 80,
+                    "y": 192,
+                    "width": 384,
+                    "height": 240,
+                    "label": "Chiffre d’affaires\n48 250 € ce mois-ci"
+                },
+                {
+                    "id": "dash-card-orders",
+                    "type": "card",
+                    "x": 528,
+                    "y": 192,
+                    "width": 384,
+                    "height": 240,
+                    "label": "Commandes\n1 284 commandes"
+                },
+                {
+                    "id": "dash-card-customers",
+                    "type": "card",
+                    "x": 976,
+                    "y": 192,
+                    "width": 384,
+                    "height": 240,
+                    "label": "Nouveaux clients\n312 inscriptions"
+                },
+                {
+                    "id": "dash-orders-heading",
+                    "type": "heading",
+                    "x": 80,
+                    "y": 480,
+                    "width": 480,
+                    "height": 40,
+                    "label": "Dernières commandes"
+                },
+                {
+                    "id": "dash-export",
+                    "type": "button",
+                    "x": 1232,
+                    "y": 480,
+                    "width": 128,
+                    "height": 40,
+                    "label": "Exporter"
+                },
+                {
+                    "id": "dash-orders",
+                    "type": "table",
+                    "x": 80,
+                    "y": 544,
+                    "width": 1280,
+                    "height": 216,
+                    "label": "N° | Client | Date | Montant | Statut\n#1042 | Alice Martin | 28/11/2026 | 129,00 € | Expédiée\n#1041 | Bruno Lefèvre | 28/11/2026 | 54,90 € | En préparation\n#1040 | Chloé Dubois | 27/11/2026 | 310,00 € | Livrée\n#1039 | David Moreau | 27/11/2026 | 18,50 € | Annulée\n#1038 | Emma Laurent | 26/11/2026 | 76,20 € | Livrée"
+                }
+            ]
+        }
+    ]
+}

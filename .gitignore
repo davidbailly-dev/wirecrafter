@@ -1,0 +1,44 @@
+# ---------- Dépendances ----------
+node_modules/
+
+# ---------- Build et caches ----------
+/dist/
+/dist-ssr/
+*.tsbuildinfo
+.vite/
+.vitest/
+/coverage/
+
+# ---------- Données locales de l'application ----------
+# Workspaces de l'utilisateur (corbeille .trash incluse) : données locales, non versionnées.
+# Les modèles de démonstration de templates/ restent versionnés.
+/workspaces/
+# Exports Markdown pour IA : régénérables depuis les workspaces.
+/exports/
+# Fichiers temporaires des écritures atomiques, si un enregistrement est interrompu.
+*.tmp
+
+# ---------- Environnement ----------
+.env
+.env.*
+!.env.example
+
+# ---------- Logs ----------
+*.log
+npm-debug.log*
+
+# ---------- Éditeurs et système ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Claude Code ----------
+# Réglages personnels ; .claude/settings.json reste partageable.
+.claude/settings.local.json
+
+# ---------- Documentation local ----------
+/docs/

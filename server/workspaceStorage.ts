@@ -1,0 +1,152 @@
+import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+
+/**
+ * Stores workspace documents as JSON files in a directory, one file per workspace named `<id>.json`.
+ * Only the document envelope is checked here; the content is validated by the client serializer.
+ */
+
+export const WORKSPACE_FORMAT = 'wirecrafter/workspace';
+/** Formats précédents, encore lus (l'application s'appelait « UI Mocker »). */
+const LEGACY_WORKSPACE_FORMATS: readonly string[] = ['ui-mocker/workspace'];
+const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+const JSON_INDENT = 4;
+
+export interface StoredSummary {
+    id: string;
+    name: string;
+    updatedAt: string;
+}
+
+export class StorageError extends Error {
+    constructor(
+        message: string,
+        readonly status: number,
+    ) {
+        super(message);
+    }
+}
+
+export interface DirectoryStoreOptions {
+    /** Deleted files are moved there instead of being removed. */
+    trashDirectory?: string;
+    readOnly?: boolean;
+}
+
+export interface DirectoryStore {
+    list: () => Promise<StoredSummary[]>;
+    read: (id: string) => Promise<unknown>;
+    write: (id: string, document: unknown) => Promise<StoredSummary>;
+    trash: (id: string) => Promise<void>;
+}
+
+type Envelope = Record<string, unknown> & { format: string; id: string; name: string; boards: unknown[] };
+
+function isEnvelope(value: unknown): value is Envelope {
+    if (typeof value !== 'object' || value === null) return false;
+    const candidate = value as Record<string, unknown>;
+    return (
+        typeof candidate.format === 'string' &&
+        (candidate.format === WORKSPACE_FORMAT || LEGACY_WORKSPACE_FORMATS.includes(candidate.format)) &&
+        typeof candidate.id === 'string' &&
+        typeof candidate.name === 'string' &&
+        Array.isArray(candidate.boards)
+    );
+}
+
+function isMissingFile(error: unknown): boolean {
+    return (error as NodeJS.ErrnoException)?.code === 'ENOENT';
+}
+
+export function createDirectoryStore(directory: string, options: DirectoryStoreOptions = {}): DirectoryStore {
+    /** The id is checked so that no path can escape the directory. */
+    const fileOf = (id: string) => {
+        if (!ID_PATTERN.test(id)) throw new StorageError(`Identifiant invalide : ${id}`, 400);
+        return path.join(directory, `${id}.json`);
+    };
+
+    const assertWritable = () => {
+        if (options.readOnly) throw new StorageError('Ce dossier est en lecture seule', 405);
+    };
+
+    return {
+        list: async () => {
+            let fileNames: string[];
+            try {
+                fileNames = await readdir(directory);
+            } catch (error) {
+                if (isMissingFile(error)) return [];
+                throw error;
+            }
+
+            const summaries: StoredSummary[] = [];
+            for (const fileName of fileNames.filter((name) => name.endsWith('.json'))) {
+                const file = path.join(directory, fileName);
+                try {
+                    const document: unknown = JSON.parse(await readFile(file, 'utf8'));
+                    if (!isEnvelope(document)) throw new Error('format inconnu');
+                    const updatedAt =
+                        typeof document.updatedAt === 'string' ? document.updatedAt : (await stat(file)).mtime.toISOString();
+                    summaries.push({ id: document.id, name: document.name, updatedAt });
+                } catch (error) {
+                    console.warn(`[wirecrafter] Fichier ignoré ${file} : ${(error as Error).message}`);
+                }
+            }
+            return summaries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+        },
+
+        read: async (id) => {
+            try {
+                return JSON.parse(await readFile(fileOf(id), 'utf8'));
+            } catch (error) {
+                if (isMissingFile(error)) throw new StorageError(`Workspace introuvable : ${id}`, 404);
+                throw error;
+            }
+        },
+
+        write: async (id, document) => {
+            assertWritable();
+            const file = fileOf(id);
+            if (!isEnvelope(document) || document.id !== id) {
+                throw new StorageError('Document de workspace invalide', 400);
+            }
+
+            const now = new Date().toISOString();
+            let createdAt = now;
+            try {
+                const existing = JSON.parse(await readFile(file, 'utf8'));
+                if (typeof existing?.createdAt === 'string') createdAt = existing.createdAt;
+            } catch {
+                // New workspace.
+            }
+
+            // Stable key order for readable files and diffs.
+            const { format, version, name, boards, id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = document;
+            const content = { format, version, id, name, createdAt, updatedAt: now, ...rest, boards };
+
+            // Atomic write: a crash never leaves a half-written file.
+            await mkdir(directory, { recursive: true });
+            const temporaryFile = path.join(directory, `.${id}.${process.pid}.tmp`);
+            await writeFile(temporaryFile, `${JSON.stringify(content, null, JSON_INDENT)}\n`, 'utf8');
+            await rename(temporaryFile, file);
+
+            return { id, name, updatedAt: now };
+        },
+
+        trash: async (id) => {
+            assertWritable();
+            const file = fileOf(id);
+            try {
+                await stat(file);
+            } catch (error) {
+                if (isMissingFile(error)) throw new StorageError(`Workspace introuvable : ${id}`, 404);
+                throw error;
+            }
+            if (!options.trashDirectory) throw new StorageError('Aucune corbeille configurée', 500);
+
+            await mkdir(options.trashDirectory, { recursive: true });
+            const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+            await rename(file, path.join(options.trashDirectory, `${id}--${stamp}.json`));
+        },
+    };
+}

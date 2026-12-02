@@ -1,0 +1,86 @@
+import { Check, Copy, FileText, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useExportDialog } from './exportDialogStore';
+
+const COPIED_FEEDBACK_MS = 2000;
+
+/** Shows where the export was written, a preview, and a copy button (to paste it in a prompt). */
+export function ExportDialog() {
+    const file = useExportDialog((state) => state.file);
+    const subject = useExportDialog((state) => state.subject);
+    const status = useExportDialog((state) => state.status);
+    const path = useExportDialog((state) => state.path);
+    const errorMessage = useExportDialog((state) => state.errorMessage);
+    const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+
+    useEffect(() => {
+        setCopyState('idle');
+        if (!file) return;
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') useExportDialog.getState().close();
+        };
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [file]);
+
+    if (!file) return null;
+
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(file.content);
+            setCopyState('copied');
+            setTimeout(() => setCopyState('idle'), COPIED_FEEDBACK_MS);
+        } catch {
+            setCopyState('failed');
+        }
+    };
+
+    return (
+        <div className="dialog-backdrop" onPointerDown={() => useExportDialog.getState().close()}>
+            <div
+                className="dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="export-dialog-title"
+                onPointerDown={(event) => event.stopPropagation()}
+            >
+                <header className="dialog__header">
+                    <h2 id="export-dialog-title" className="dialog__title">
+                        Export pour une IA
+                    </h2>
+                    <button type="button" className="dialog__close" title="Fermer (Échap)" onClick={() => useExportDialog.getState().close()}>
+                        <X size={16} />
+                    </button>
+                </header>
+
+                <p className="dialog__text">
+                    Description Markdown {subject}, à donner à un agent comme Claude Code.
+                </p>
+
+                <div className={`export-status export-status--${status}`}>
+                    <FileText size={14} />
+                    {status === 'writing' && <span>Écriture de exports/{file.fileName}…</span>}
+                    {status === 'written' && (
+                        <span>
+                            Enregistré dans <code>{path}</code>
+                        </span>
+                    )}
+                    {status === 'error' && <span>Fichier non écrit : {errorMessage}. Le contenu reste copiable.</span>}
+                </div>
+
+                <textarea className="dialog__preview" readOnly value={file.content} spellCheck={false} />
+
+                <footer className="dialog__footer">
+                    {copyState === 'failed' && <span className="dialog__error">Copie refusée par le navigateur</span>}
+                    <button type="button" className="btn" onClick={() => useExportDialog.getState().close()}>
+                        Fermer
+                    </button>
+                    <button type="button" className="btn btn--active" onClick={handleCopy}>
+                        {copyState === 'copied' ? <Check size={14} /> : <Copy size={14} />}
+                        {copyState === 'copied' ? 'Copié' : 'Copier'}
+                    </button>
+                </footer>
+            </div>
+        </div>
+    );
+}
