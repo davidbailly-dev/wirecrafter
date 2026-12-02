@@ -77,6 +77,24 @@ describe('createDirectoryStore', () => {
         expect(trashed[0]).toMatch(/^a--.*\.json$/);
     });
 
+    it('applies simultaneous writes of the same workspace one after the other, in order', async () => {
+        const store = createDirectoryStore(directory);
+        const names = ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq'];
+        await Promise.all(names.map((name) => store.write('a', workspaceDocument('a', name))));
+
+        expect(((await store.read('a')) as Record<string, string>).name).toBe('Cinq');
+        expect((await readdir(directory)).filter((fileName) => fileName.endsWith('.tmp'))).toEqual([]);
+    });
+
+    it('trashes a workspace only after the writes already received', async () => {
+        const store = createDirectoryStore(directory, { trashDirectory });
+        await Promise.all([store.write('a', workspaceDocument('a', 'Dernier état')), store.trash('a')]);
+
+        expect(await store.list()).toEqual([]);
+        const [trashed] = await readdir(trashDirectory);
+        expect(JSON.parse(await readFile(path.join(trashDirectory, trashed), 'utf8')).name).toBe('Dernier état');
+    });
+
     it('refuses to write in a read-only directory', async () => {
         await expect(
             createDirectoryStore(directory, { readOnly: true }).write('a', workspaceDocument('a', 'x')),
