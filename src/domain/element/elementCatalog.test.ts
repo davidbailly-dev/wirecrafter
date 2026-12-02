@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { propertiesOf, sharedProperties } from './elementCatalog';
+import { isElementType, propertiesOf, sharedProperties } from './elementCatalog';
 
 describe('propertiesOf', () => {
     it('lists the properties of the type, then the universal ones', () => {
@@ -20,5 +20,17 @@ describe('sharedProperties', () => {
     it('keeps only the universal properties for unrelated types, and nothing without types', () => {
         expect(sharedProperties(['heading', 'button'])).toEqual(['scrollBehavior']);
         expect(sharedProperties([])).toEqual([]);
+    });
+});
+
+describe('isElementType', () => {
+    it('accepts the types of the catalog', () => {
+        expect(isElementType('button')).toBe(true);
+    });
+
+    it('rejects the keys inherited from Object.prototype', () => {
+        for (const value of ['constructor', 'toString', 'hasOwnProperty', '__proto__']) {
+            expect(isElementType(value)).toBe(false);
+        }
     });
 });

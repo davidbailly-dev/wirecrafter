@@ -55,6 +55,15 @@ export function workspaceApiPlugin(): Plugin {
     };
 }
 
+/** Une URL mal encodée (`%E0%A4%A`) est une erreur du client, pas du serveur. */
+export function decodeId(rawId: string): string {
+    try {
+        return decodeURIComponent(rawId);
+    } catch {
+        throw new StorageError('Identifiant invalide', 400);
+    }
+}
+
 interface ApiContext {
     root: string;
     stores: Record<string, DirectoryStore>;
@@ -69,7 +78,7 @@ async function handle(
 ): Promise<void> {
     const { pathname } = new URL(request.url ?? '/', 'http://localhost');
     const [collection, rawId, ...rest] = pathname.split('/').filter(Boolean);
-    const id = rawId ? decodeURIComponent(rawId) : undefined;
+    const id = rawId ? decodeId(rawId) : undefined;
     const method = request.method ?? 'GET';
 
     if (collection === 'exports' && id && rest.length === 0) {

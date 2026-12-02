@@ -14,3 +14,8 @@ export const FRAME_PRESETS: Record<FramePresetId, FramePreset> = {
 };
 
 export const FRAME_PRESET_IDS: FramePresetId[] = ['desktop', 'tablet', 'mobile'];
+
+export function isFramePresetId(value: string): value is FramePresetId {
+    // `in` accepterait aussi les clés héritées d'Object.prototype (« constructor », « toString »…).
+    return Object.hasOwn(FRAME_PRESETS, value);
+}

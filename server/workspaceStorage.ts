@@ -85,6 +85,11 @@ export function createDirectoryStore(directory: string, options: DirectoryStoreO
                 try {
                     const document: unknown = JSON.parse(await readFile(file, 'utf8'));
                     if (!isEnvelope(document)) throw new Error('format inconnu');
+                    // read / write passent par `<id>.json` : un id différent du nom (copie à la main) mènerait au mauvais fichier.
+                    const fileId = fileName.slice(0, -'.json'.length);
+                    if (document.id !== fileId) {
+                        throw new Error(`l'id « ${document.id} » ne correspond pas au nom du fichier`);
+                    }
                     const updatedAt =
                         typeof document.updatedAt === 'string' ? document.updatedAt : (await stat(file)).mtime.toISOString();
                     summaries.push({ id: document.id, name: document.name, updatedAt });

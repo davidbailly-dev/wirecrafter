@@ -1,7 +1,7 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createDirectoryStore, WORKSPACE_FORMAT } from './workspaceStorage.ts';
 
 function workspaceDocument(id: string, name: string) {
@@ -45,6 +45,17 @@ describe('createDirectoryStore', () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
         await store.write('new', workspaceDocument('new', 'Récent'));
         expect((await store.list()).map((summary) => summary.name)).toEqual(['Récent', 'Ancien']);
+    });
+
+    it('skips a file whose id does not match its name (manual copy), with a warning', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const store = createDirectoryStore(directory);
+        await store.write('a', workspaceDocument('a', 'Original'));
+        await copyFile(path.join(directory, 'a.json'), path.join(directory, 'b.json'));
+
+        expect((await store.list()).map((summary) => summary.id)).toEqual(['a']);
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining('b.json'));
+        warn.mockRestore();
     });
 
     it('lists and reads the files saved under the former name of the application', async () => {
