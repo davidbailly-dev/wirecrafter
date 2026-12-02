@@ -30,7 +30,7 @@ export function useKeyboardShortcuts(): void {
                 store.redo();
                 return;
             }
-            // Without a selected element, Ctrl+C keeps its native behaviour (copying selected text).
+            // Sans élément sélectionné, Ctrl+C garde son comportement natif (copie du texte sélectionné).
             if (withModifier && key === 'c') {
                 if (store.copySelected()) event.preventDefault();
                 return;

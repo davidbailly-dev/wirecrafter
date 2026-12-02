@@ -12,7 +12,7 @@ const LEGACY_LAST_WORKSPACE_KEY = 'ui-mocker:last-workspace';
 const FIRST_WORKSPACE_NAME = 'Mon workspace';
 const NEW_WORKSPACE_NAME = 'Nouveau workspace';
 
-/** `pending`: changes waiting for the autosave delay. */
+/** `pending` : modifications en attente du délai d'autosave. */
 export type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'error';
 
 export interface WorkspaceSessionState {
@@ -22,14 +22,14 @@ export interface WorkspaceSessionState {
     saveStatus: SaveStatus;
     errorMessage: string | null;
 
-    /** Loads the lists and opens the last used workspace (or creates a first one). Runs once. */
+    /** Charge les listes et ouvre le dernier workspace utilisé (ou en crée un premier). Ne s'exécute qu'une fois. */
     initialize: () => Promise<void>;
     openWorkspace: (id: string) => Promise<void>;
-    /** Creates an empty workspace, or a copy of a template. */
+    /** Crée un workspace vide, ou une copie d'un modèle. */
     createWorkspace: (templateId?: string) => Promise<void>;
-    /** Renames a workspace, opened or not. */
+    /** Renomme un workspace, ouvert ou non. */
     renameWorkspace: (id: string, name: string) => Promise<void>;
-    /** Moves the workspace to the trash; opens another one if it was the current one. */
+    /** Déplace le workspace dans la corbeille ; en ouvre un autre si c'était le workspace courant. */
     deleteWorkspace: (id: string) => Promise<void>;
     /** Enregistre tout de suite les modifications en attente. Renvoie `false` si l'enregistrement a échoué. */
     flush: () => Promise<boolean>;
@@ -54,10 +54,10 @@ export function createWorkspaceSession(
     boardStore: BoardStore = useBoardStore,
     storage: KeyValueStorage | null = typeof localStorage === 'undefined' ? null : localStorage,
 ) {
-    /** Last workspace state known to be on disk. */
+    /** Dernier état du workspace connu sur le disque. */
     let lastSaved: Workspace | null = null;
     let autosaveTimer: ReturnType<typeof setTimeout> | null = null;
-    /** Saves run one after the other, so that an older state never overwrites a newer one. */
+    /** Les enregistrements passent l'un après l'autre : un état ancien n'écrase jamais un état plus récent. */
     let saveQueue: Promise<boolean> = Promise.resolve(true);
     /** Workspaces supprimés (ou en cours de suppression) : plus jamais enregistrés, pour ne pas les recréer. */
     const removedIds = new Set<string>();
@@ -93,7 +93,7 @@ export function createWorkspaceSession(
             return saveQueue;
         };
 
-        /** Shows a workspace already on disk. */
+        /** Affiche un workspace déjà présent sur le disque. */
         const show = (workspace: Workspace) => {
             cancelAutosave();
             lastSaved = workspace;
@@ -102,7 +102,7 @@ export function createWorkspaceSession(
             set({ saveStatus: 'saved', errorMessage: null });
         };
 
-        /** Shows a workspace that does not exist on disk yet, and saves it. */
+        /** Affiche un workspace qui n'existe pas encore sur le disque, et l'enregistre. */
         const showAndSave = async (workspace: Workspace) => {
             show(workspace);
             lastSaved = null;
@@ -164,7 +164,7 @@ export function createWorkspaceSession(
 
             renameWorkspace: async (id, name) => {
                 if (!get().isReady) return;
-                // The opened workspace goes through the board store: undoable and autosaved.
+                // Le workspace ouvert passe par le board store : annulable et enregistré automatiquement.
                 if (boardStore.getState().workspace.id === id) {
                     boardStore.getState().renameWorkspace(name);
                     return;
@@ -223,7 +223,7 @@ export function createWorkspaceSession(
         cancelAutosave();
         autosaveTimer = setTimeout(() => {
             autosaveTimer = null;
-            // Wait for the end of a drag / resize / typing session.
+            // Attend la fin d'un glisser, d'un redimensionnement ou d'une saisie.
             if (boardStore.getState().gestureSnapshot !== null) scheduleAutosave();
             else void session.getState().flush();
         }, AUTOSAVE_DELAY_MS);
@@ -232,7 +232,7 @@ export function createWorkspaceSession(
     boardStore.subscribe((state, previous) => {
         if (state.workspace === previous.workspace || !session.getState().isReady) return;
         if (state.workspace === lastSaved) {
-            // Back to the saved state (e.g. undo, or a workspace just opened).
+            // Retour à l'état enregistré (ex. : annulation, ou workspace tout juste ouvert).
             cancelAutosave();
             session.setState({ saveStatus: 'saved' });
             return;

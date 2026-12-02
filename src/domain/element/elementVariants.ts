@@ -1,8 +1,8 @@
 import type { WireframeElement } from './WireframeElement';
 
-/** Visual variants deduced from the size of an element, shared by the canvas and the exports. */
+/** Variantes visuelles déduites de la taille d'un élément, partagées par le canvas et les exports. */
 
-/** Below this height, the month/year picker is shown as a closed field. */
+/** Sous cette hauteur, le sélecteur mois/année est affiché comme un champ fermé. */
 export const DATEPICKER_OPEN_MIN_HEIGHT = 96;
 
 export function isDatepickerOpen(element: WireframeElement): boolean {

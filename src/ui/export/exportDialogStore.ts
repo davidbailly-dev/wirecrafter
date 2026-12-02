@@ -7,12 +7,12 @@ type ExportStatus = 'writing' | 'written' | 'error';
 
 interface ExportDialogState {
     file: ExportFile | null;
-    /** Name of what is exported (workspace or screen). */
+    /** Nom de ce qui est exporté (workspace ou écran). */
     subject: string;
     status: ExportStatus;
     path: string | null;
     errorMessage: string | null;
-    /** Exports the current workspace, or only one of its screens. */
+    /** Exporte le workspace courant, ou un seul de ses écrans. */
     open: (boardId?: string) => void;
     close: () => void;
 }
@@ -36,7 +36,7 @@ export const useExportDialog = create<ExportDialogState>()((set, get) => ({
             errorMessage: null,
         });
 
-        // The content stays available for copy even if the file cannot be written.
+        // Le contenu reste disponible pour la copie même si le fichier ne peut pas être écrit.
         exportWriter
             .write(file)
             .then((path) => {
@@ -50,7 +50,7 @@ export const useExportDialog = create<ExportDialogState>()((set, get) => ({
     close: () => set({ file: null }),
 }));
 
-// Same reason as the other stores: avoid two instances after a hot update.
+// Même raison que pour les autres stores : éviter deux instances après une mise à jour à chaud.
 if (import.meta.hot) {
     import.meta.hot.accept(() => window.location.reload());
 }

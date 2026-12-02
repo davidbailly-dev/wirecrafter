@@ -12,19 +12,19 @@ function env(name: string): string | undefined {
 }
 
 /**
- * Small REST API served by the Vite dev server:
- *   GET    /api/workspaces          list          GET /api/templates      list (read-only)
- *   GET    /api/workspaces/:id      read          GET /api/templates/:id  read
- *   PUT    /api/workspaces/:id      create/update
- *   DELETE /api/workspaces/:id      move to workspaces/.trash
- *   PUT    /api/exports/:file.md    write an export ({ content }) in exports/
+ * Petite API REST servie par le serveur de dev Vite :
+ *   GET    /api/workspaces          liste         GET /api/templates      liste (lecture seule)
+ *   GET    /api/workspaces/:id      lecture       GET /api/templates/:id  lecture
+ *   PUT    /api/workspaces/:id      création / mise à jour
+ *   DELETE /api/workspaces/:id      déplacement dans workspaces/.trash
+ *   PUT    /api/exports/:file.md    écriture d'un export ({ content }) dans exports/
  */
 export function workspaceApiPlugin(): Plugin {
     return {
         name: 'wirecrafter-workspace-api',
         configureServer(server) {
             const root = server.config.root;
-            // WIRECRAFTER_WORKSPACES_DIR lets tests (or another setup) use a different folder.
+            // WIRECRAFTER_WORKSPACES_DIR permet aux tests (ou à une autre installation) d'utiliser un autre dossier.
             // Les anciens noms UI_MOCKER_* restent acceptés.
             const workspacesDirectory = path.resolve(root, env('WORKSPACES_DIR') ?? 'workspaces');
             const stores: Record<string, DirectoryStore> = {
@@ -85,7 +85,7 @@ async function handle(
         if (method !== 'PUT') return sendJson(response, 405, { error: `Méthode non autorisée : ${method}` });
         const { content } = JSON.parse(await readBody(request)) as { content?: unknown };
         const file = await exports.write(id, content);
-        // Relative to the project when inside it (the usual case), absolute otherwise.
+        // Relatif au projet quand le fichier s'y trouve (cas habituel), absolu sinon.
         const relative = path.relative(root, file);
         return sendJson(response, 200, { path: relative.startsWith('..') ? file : relative });
     }

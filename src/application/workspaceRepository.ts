@@ -1,16 +1,16 @@
 import type { Workspace } from '../domain/board/Workspace';
 
-/** Read model used by the workspace list. */
+/** Modèle de lecture utilisé par la liste des workspaces. */
 export interface WorkspaceSummary {
     id: string;
     name: string;
-    /** ISO 8601 date of the last save. */
+    /** Date ISO 8601 du dernier enregistrement. */
     updatedAt: string;
 }
 
-/** Port: how workspaces are persisted is decided by the infrastructure layer. */
+/** Port : la façon dont les workspaces sont enregistrés est décidée par la couche infrastructure. */
 export interface WorkspaceRepository {
-    /** Most recent first. */
+    /** Le plus récent en premier. */
     list: () => Promise<WorkspaceSummary[]>;
     load: (id: string) => Promise<Workspace>;
     save: (workspace: Workspace) => Promise<WorkspaceSummary>;
@@ -19,7 +19,7 @@ export interface WorkspaceRepository {
      * n'est jamais connu. Renvoie `false` quand la requête ne peut pas être envoyée (workspace trop volumineux).
      */
     saveOnUnload: (workspace: Workspace) => boolean;
-    /** Moves the workspace to the trash. */
+    /** Déplace le workspace dans la corbeille. */
     remove: (id: string) => Promise<void>;
     listTemplates: () => Promise<WorkspaceSummary[]>;
     loadTemplate: (id: string) => Promise<Workspace>;

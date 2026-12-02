@@ -10,8 +10,8 @@ import {
 import type { WireframeElement } from '../domain/element/WireframeElement';
 
 /**
- * File format of a saved workspace (JSON). Bump the version and add a migration
- * whenever the persisted model changes.
+ * Format de fichier d'un workspace enregistré (JSON). Incrémenter la version et ajouter une migration
+ * à chaque changement du modèle enregistré.
  */
 export const WORKSPACE_FORMAT = 'wirecrafter/workspace';
 /** Formats précédents, encore lus et réécrits au format actuel (l'application s'appelait « UI Mocker »). */
@@ -23,9 +23,9 @@ export interface WorkspaceFile {
     version: typeof WORKSPACE_FORMAT_VERSION;
     id: string;
     name: string;
-    /** Set by the storage. */
+    /** Renseigné par le stockage. */
     createdAt?: string;
-    /** Set by the storage. */
+    /** Renseigné par le stockage. */
     updatedAt?: string;
     boards: Board[];
 }
@@ -48,7 +48,7 @@ function mapElements(
     };
 }
 
-/** Migrations from version N to N + 1, applied in sequence on load. */
+/** Migrations de la version N vers N + 1, appliquées dans l'ordre au chargement. */
 const MIGRATIONS: Record<number, (document: Record<string, unknown>) => Record<string, unknown>> = {
     // 1 → 2 : `textColor` devient `color`, la couleur s'appliquant aussi à des éléments sans texte (switch).
     1: (document) =>
@@ -97,7 +97,7 @@ function readNumber(record: Record<string, unknown>, key: string, where: string)
 function readElement(value: unknown, where: string): WireframeElement | null {
     if (!isRecord(value)) fail(`${where} doit être un objet`);
     const type = readString(value, 'type', where);
-    // Element types unknown to this version are skipped rather than blocking the whole file.
+    // Les types d'élément inconnus de cette version sont ignorés plutôt que de bloquer tout le fichier.
     if (!isElementType(type)) {
         console.warn(`[wirecrafter] Type d’élément inconnu ignoré : ${type}`);
         return null;

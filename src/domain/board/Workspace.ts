@@ -4,8 +4,8 @@ import { createBoard, type Board } from './Board';
 import type { FramePresetId } from './Frame';
 
 /**
- * Aggregate root: a named set of screens being wireframed, in display order.
- * Always holds at least one board.
+ * Racine d'agrégat : un ensemble nommé d'écrans en cours de maquettage, dans l'ordre d'affichage.
+ * Contient toujours au moins un board.
  */
 export interface Workspace {
     id: string;
@@ -34,7 +34,7 @@ export function findBoardOfElement(workspace: Workspace, elementId: string | nul
     return workspace.boards.find((board) => board.elements.some((element) => element.id === elementId));
 }
 
-/** Returns the same workspace instance when the board is unchanged. */
+/** Renvoie la même instance du workspace quand le board n'a pas changé. */
 export function replaceBoard(workspace: Workspace, next: Board): Workspace {
     const index = workspace.boards.findIndex((board) => board.id === next.id);
     if (index < 0 || workspace.boards[index] === next) return workspace;
@@ -43,7 +43,7 @@ export function replaceBoard(workspace: Workspace, next: Board): Workspace {
     return { ...workspace, boards };
 }
 
-/** "Écran N" with the first N not already used. */
+/** « Écran N », avec le premier N pas encore utilisé. */
 export function nextBoardName(workspace: Workspace): string {
     const names = new Set(workspace.boards.map((board) => board.name));
     let index = workspace.boards.length + 1;
@@ -51,7 +51,7 @@ export function nextBoardName(workspace: Workspace): string {
     return `${BOARD_NAME_PREFIX} ${index}`;
 }
 
-/** Appends a new empty board using the same format as the last one. */
+/** Ajoute à la fin un nouveau board vide, du même format que le dernier. */
 export function appendBoard(workspace: Workspace, boardId: string): Workspace {
     const last = workspace.boards[workspace.boards.length - 1];
     const frameId: FramePresetId = last?.frameId ?? 'desktop';
@@ -82,7 +82,7 @@ export function duplicateBoard(
     return { ...workspace, boards };
 }
 
-/** The last remaining board cannot be removed. */
+/** Le dernier board restant ne peut pas être supprimé. */
 export function removeBoard(workspace: Workspace, boardId: string): Workspace {
     if (workspace.boards.length <= 1 || !findBoard(workspace, boardId)) return workspace;
     return { ...workspace, boards: workspace.boards.filter((board) => board.id !== boardId) };
@@ -102,7 +102,7 @@ export function moveBoard(workspace: Workspace, boardId: string, toIndex: number
     return { ...workspace, boards };
 }
 
-/** Board to activate once `boardId` is removed: the previous one, or the next one. */
+/** Board à activer une fois `boardId` supprimé : le précédent, ou le suivant. */
 export function neighbourBoardId(workspace: Workspace, boardId: string): string | undefined {
     const index = workspace.boards.findIndex((board) => board.id === boardId);
     if (index < 0) return undefined;

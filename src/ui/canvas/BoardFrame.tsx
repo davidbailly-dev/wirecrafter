@@ -22,7 +22,7 @@ export const BoardFrame = memo(function BoardFrame({ slot, isActive, canRemove, 
     const { board, frame } = slot;
     const dragOffset = useBoardDrag((state) => (state.drag?.boardId === board.id ? state.drag.offsetX : null));
 
-    // Activates the board; the event keeps bubbling so that the canvas handles the selection (click, marquee).
+    // Active le board ; l'événement continue de remonter pour que le canvas gère la sélection (clic, rectangle).
     const handlePointerDown = (event: PointerEvent) => {
         if (event.button === 0 && !useViewport.getState().isPanMode) useBoardStore.getState().setActiveBoard(board.id);
     };
@@ -141,7 +141,7 @@ export const BoardFrame = memo(function BoardFrame({ slot, isActive, canRemove, 
     );
 });
 
-/** Board name, renamed by double-click. */
+/** Nom du board, renommé par double-clic. */
 function BoardName({ boardId, name }: { boardId: string; name: string }) {
     const [draft, setDraft] = useState<string | null>(null);
 
@@ -179,10 +179,10 @@ function BoardName({ boardId, name }: { boardId: string; name: string }) {
     );
 }
 
-/** Greyed placeholder after the last board: a click adds a new board. */
+/** Emplacement grisé après le dernier board : un clic ajoute un nouveau board. */
 export function NewBoardPlaceholder({ ghost }: { ghost: GhostSlot }) {
     const handleClick = () => {
-        // A click ending a space + drag pan must not add a board.
+        // Un clic qui termine un déplacement de la vue (espace + glisser) ne doit pas ajouter de board.
         if (useViewport.getState().isPanMode) return;
         const boardId = useBoardStore.getState().addBoard();
         revealBoard(boardId);

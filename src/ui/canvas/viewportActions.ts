@@ -7,7 +7,7 @@ function currentLayout() {
     return layoutBoards(useBoardStore.getState().workspace.boards);
 }
 
-/** Zooms so that every board, and the "new board" placeholder, fit in width. */
+/** Zoome pour que tous les boards, et l'emplacement « nouveau board », tiennent en largeur. */
 export function fitAllBoards(): void {
     useViewport.getState().fitContent(currentLayout().contentWidth);
 }
@@ -17,7 +17,7 @@ export function revealBoard(boardId: string): void {
     if (slot) useViewport.getState().revealRange(slot.x, slot.width);
 }
 
-/** Center of the visible area, relative to the board and kept inside it horizontally. */
+/** Centre de la zone visible, relatif au board et ramené à l'intérieur de celui-ci horizontalement. */
 export function visibleCenterOnBoard(boardId: string): Position {
     const center = useViewport.getState().getVisibleCenter();
     const slot = findSlot(currentLayout(), boardId);

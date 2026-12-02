@@ -1,7 +1,7 @@
 import { resolvePageHeight, type Board } from '../../domain/board/Board';
 import { FRAME_PRESETS, type FramePreset } from '../../domain/board/Frame';
 
-/** Horizontal placement of the boards on the canvas (presentation only). */
+/** Placement horizontal des boards sur le canvas (présentation uniquement). */
 
 export const BOARD_GAP = 160;
 const GHOST_MAX_WIDTH = 480;
@@ -23,7 +23,7 @@ export interface GhostSlot {
 export interface BoardLayout {
     slots: BoardSlot[];
     ghost: GhostSlot;
-    /** Total width, ghost included. */
+    /** Largeur totale, emplacement fantôme compris. */
     contentWidth: number;
 }
 
@@ -63,7 +63,7 @@ export function insertionMarkerX(layout: BoardLayout, boardId: string, index: nu
     return last.x + last.width + BOARD_GAP / 2;
 }
 
-/** What lies under a horizontal stage position: the closest board, or the ghost. */
+/** Ce qui se trouve sous une position horizontale du stage : le board le plus proche, ou l'emplacement fantôme. */
 export function slotAt(layout: BoardLayout, stageX: number): BoardSlot | 'ghost' {
     if (stageX >= layout.ghost.x - BOARD_GAP / 2) return 'ghost';
     let closest = layout.slots[0];

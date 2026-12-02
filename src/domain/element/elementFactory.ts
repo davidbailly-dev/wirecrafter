@@ -4,8 +4,8 @@ import { snapToGrid } from './geometry';
 import type { ElementType, Position, WireframeElement } from './WireframeElement';
 
 /**
- * Creates an element of the given type centered on a point of the frame.
- * Full-width elements (e.g. navbar) span the whole frame width.
+ * Crée un élément du type donné, centré sur un point de l'écran.
+ * Les éléments pleine largeur (ex. : barre de navigation) occupent toute la largeur de l'écran.
  */
 export function createElement(
     type: ElementType,

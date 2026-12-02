@@ -1,10 +1,10 @@
 import type { Bounds, ElementType, WireframeElement } from '../element/WireframeElement';
 
 /**
- * Structure of a board as a reader would perceive it, deduced from the geometry:
- * - an element fully inside a container or a card becomes its child;
- * - siblings aligned horizontally are grouped into a row;
- * - everything is in reading order (top to bottom, then left to right).
+ * Structure d'un board telle qu'un lecteur la percevrait, déduite de la géométrie :
+ * - un élément entièrement à l'intérieur d'un conteneur ou d'une carte devient son enfant ;
+ * - les éléments frères alignés horizontalement sont regroupés en une ligne ;
+ * - tout est dans l'ordre de lecture (de haut en bas, puis de gauche à droite).
  */
 export type ReadingNode =
     | { kind: 'element'; element: WireframeElement; children: ReadingNode[] }
@@ -12,7 +12,7 @@ export type ReadingNode =
 
 const PARENT_TYPES = new Set<ElementType>(['container', 'card']);
 
-/** Two elements share a row when they overlap vertically on at least half of the taller one. */
+/** Deux éléments sont sur la même ligne quand ils se chevauchent verticalement sur au moins la moitié du plus haut. */
 const ROW_OVERLAP_RATIO = 0.5;
 
 function area(bounds: Bounds): number {
@@ -32,7 +32,7 @@ function verticalOverlap(a: Bounds, b: Bounds): number {
     return Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
 }
 
-/** The smallest container or card that fully contains the element. */
+/** Le plus petit conteneur ou la plus petite carte qui contient entièrement l'élément. */
 function findParent(element: WireframeElement, elements: WireframeElement[]): WireframeElement | undefined {
     let parent: WireframeElement | undefined;
     for (const candidate of elements) {
