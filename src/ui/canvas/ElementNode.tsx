@@ -26,9 +26,12 @@ export const ElementNode = memo(function ElementNode({ element, isSelected, isSo
     const [isEditing, setIsEditing] = useState(false);
     const [isResizing, setIsResizing] = useState(false);
 
-    useEffect(() => {
+    // Désélectionné : l'édition du texte s'arrête. Ajusté pendant le rendu, sans effet ni rendu intermédiaire.
+    const [wasSelected, setWasSelected] = useState(isSelected);
+    if (isSelected !== wasSelected) {
+        setWasSelected(isSelected);
         if (!isSelected) setIsEditing(false);
-    }, [isSelected]);
+    }
 
     /** Éléments sélectionnés (sur le board de cet élément), au moment du début d'un geste. */
     const selectedElements = (): WireframeElement[] => {

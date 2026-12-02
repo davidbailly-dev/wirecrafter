@@ -1,8 +1,11 @@
 import { Check, Copy, FileText, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import type { ExportFile } from '../../application/export/wireframeMarkdown';
 import { useExportDialog } from './exportDialogStore';
 
 const COPIED_FEEDBACK_MS = 2000;
+
+type CopyState = 'idle' | 'copied' | 'failed';
 
 /** Affiche l'emplacement de l'export, un aperçu et un bouton de copie (pour le coller dans un prompt). */
 export function ExportDialog() {
@@ -11,10 +14,11 @@ export function ExportDialog() {
     const status = useExportDialog((state) => state.status);
     const path = useExportDialog((state) => state.path);
     const errorMessage = useExportDialog((state) => state.errorMessage);
-    const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    // Retour de copie rattaché au fichier copié : un nouvel export repart de « idle ».
+    const [copyFeedback, setCopyFeedback] = useState<{ file: ExportFile; state: CopyState } | null>(null);
+    const copyState: CopyState = copyFeedback !== null && copyFeedback.file === file ? copyFeedback.state : 'idle';
 
     useEffect(() => {
-        setCopyState('idle');
         if (!file) return;
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key === 'Escape') useExportDialog.getState().close();
@@ -26,12 +30,16 @@ export function ExportDialog() {
     if (!file) return null;
 
     const handleCopy = async () => {
+        const copiedFile = file;
         try {
-            await navigator.clipboard.writeText(file.content);
-            setCopyState('copied');
-            setTimeout(() => setCopyState('idle'), COPIED_FEEDBACK_MS);
+            await navigator.clipboard.writeText(copiedFile.content);
+            setCopyFeedback({ file: copiedFile, state: 'copied' });
+            setTimeout(
+                () => setCopyFeedback((current) => (current?.file === copiedFile ? null : current)),
+                COPIED_FEEDBACK_MS,
+            );
         } catch {
-            setCopyState('failed');
+            setCopyFeedback({ file: copiedFile, state: 'failed' });
         }
     };
 
