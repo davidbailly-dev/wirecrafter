@@ -69,7 +69,7 @@ function MonthYearPicker({ element }: { element: WireframeElement }) {
 /** Roulette de date style iOS / Android : roues indépendantes, sélection sur la bande centrale. */
 function DateWheel({ element }: { element: WireframeElement }) {
     const { label, height } = element;
-    const date = parseWheelDate(label, new Date().getFullYear());
+    const date = parseWheelDate(label);
     const parts = wheelParts(resolveProperty(element, 'wheels'));
     const dayCount = daysInMonth(date.month + 1, date.year);
 

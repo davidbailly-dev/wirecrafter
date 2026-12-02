@@ -163,7 +163,7 @@ function describe(element: WireframeElement): Description {
             };
         case 'monthwheel': {
             const wheels = resolveProperty(element, 'wheels');
-            const date = parseWheelDate(label, new Date().getFullYear());
+            const date = parseWheelDate(label);
             return { summary: `Roulette de date, sélection ${quote(formatWheelDate(date, wheels))}` };
         }
         case 'checkbox':

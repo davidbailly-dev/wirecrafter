@@ -55,10 +55,16 @@ export interface WheelDate {
 const DAY_PATTERN = /(?<!\d)\d{1,2}(?!\d)/;
 
 /**
+ * Année retenue quand le libellé n'en donne pas. Elle est fixe, et non l'année courante, pour qu'une
+ * même maquette s'affiche et s'exporte toujours de la même façon. 2000 est bissextile : « 29 février » reste valide.
+ */
+export const DEFAULT_WHEEL_YEAR = 2000;
+
+/**
  * Date au centre des roues, lue dans un libellé libre (« 15 Mars 2026 », « Mars 2026 », « 2026 »).
  * Les parties absentes prennent une valeur par défaut : le 1er, janvier, l'année `fallbackYear`.
  */
-export function parseWheelDate(label: string, fallbackYear: number): WheelDate {
+export function parseWheelDate(label: string, fallbackYear = DEFAULT_WHEEL_YEAR): WheelDate {
     const { month, year } = parseMonthYear(label);
     const resolvedMonth = month ?? 0;
     const resolvedYear = year ? Number(year) : fallbackYear;
