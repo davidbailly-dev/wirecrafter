@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Board } from '../../domain/board/Board';
 import type { Workspace } from '../../domain/board/Workspace';
 import type { ElementType, WireframeElement } from '../../domain/element/WireframeElement';
@@ -176,6 +176,27 @@ describe('renderWireframeExport', () => {
         const { content } = renderWireframeExport({ ...workspace, boards: [board] });
         expect(content).toContain('- Roulette de date, sélection « Mars 2026 », roues : mois, année — 24,24 280×176');
         expect(content).toContain('- Roulette de date, sélection « 15 Mars », roues : jour, mois — 24,224 280×176');
+    });
+
+    it('exports the same date wheel whatever the current year, when the label has no year', () => {
+        const board: Board = {
+            id: 'birth',
+            name: 'Naissance',
+            frameId: 'mobile',
+            elements: [element('month', 'monthwheel', 24, 24, 280, 176, 'Mars')],
+        };
+        const exportIn = (isoDate: string) => {
+            vi.useFakeTimers({ now: new Date(isoDate) });
+            try {
+                return renderWireframeExport({ ...workspace, boards: [board] }).content;
+            } finally {
+                vi.useRealTimers();
+            }
+        };
+
+        const content = exportIn('2026-06-01T12:00:00Z');
+        expect(content).toContain('- Roulette de date, sélection « Mars 2000 », roues : mois, année');
+        expect(exportIn('2031-06-01T12:00:00Z')).toBe(content);
     });
 
     it('does not explain the purpose when no element has one', () => {

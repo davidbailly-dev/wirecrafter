@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatWheelDate, parseWheelDate, toggleWheel, wheelParts, wheelsOf } from './dateWheels';
+import { DEFAULT_WHEEL_YEAR, formatWheelDate, parseWheelDate, toggleWheel, wheelParts, wheelsOf } from './dateWheels';
 
 describe('wheelsOf', () => {
     it('accepts the allowed combinations, whatever the order', () => {
@@ -49,6 +49,11 @@ describe('parseWheelDate', () => {
 
     it('keeps the day within the month', () => {
         expect(parseWheelDate('31 février 2024', 2000).day).toBe(29);
+    });
+
+    it('uses a fixed leap year when the label has none, so that 29 February stays valid', () => {
+        expect(parseWheelDate('Mars').year).toBe(DEFAULT_WHEEL_YEAR);
+        expect(parseWheelDate('29 février')).toEqual({ day: 29, month: 1, year: DEFAULT_WHEEL_YEAR });
     });
 });
 
