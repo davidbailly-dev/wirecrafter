@@ -11,6 +11,10 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 - Élément **Accordéon** : une section repliable avec un en-tête (titre, valeur optionnelle alignée à droite, chevron) et un état déplié ou replié, modifiable dans l'inspecteur. Les éléments posés dans une section dépliée forment son contenu ; repliée, elle se réduit à son en-tête.
 - Lignes **« libellé | valeur »** dans les listes : la valeur s'affiche alignée à droite et la liste perd ses puces (ex. : `Courses | 120,00 €`).
 
+### Modifié
+
+- Les écrans sont rangés **par lignes de quatre** au lieu d'une seule ligne : avec beaucoup d'écrans, il n'est plus nécessaire de défiler loin vers la droite. Un écran peut être glissé vers une autre ligne, et « Ajuster » cadre la ligne la plus large.
+
 ## [0.1.0] - 2026-12-02
 
 Première version publique.

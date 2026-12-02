@@ -8,7 +8,7 @@ import type { Bounds } from '../../domain/element/WireframeElement';
 import { blurActiveElement, isEditableTarget, trackPointer } from '../shared/dom';
 import { BoardFrame, NewBoardPlaceholder } from './BoardFrame';
 import { useBoardDrag } from './boardDrag';
-import { insertionMarkerX, layoutBoards, slotAt, type BoardLayout, type BoardSlot } from './boardLayout';
+import { layoutBoards, slotAt, type BoardLayout, type BoardSlot } from './boardLayout';
 import { fitAllBoards, revealBoard } from './viewportActions';
 import { useViewport } from './viewportStore';
 
@@ -25,8 +25,8 @@ function boundsBetween(ax: number, ay: number, bx: number, by: number): Bounds {
 }
 
 /** Board visé par un rectangle de sélection : le plus proche du point de départ. */
-function marqueeSlotAt(layout: BoardLayout, stageX: number): BoardSlot {
-    const slot = slotAt(layout, stageX);
+function marqueeSlotAt(layout: BoardLayout, stageX: number, stageY: number): BoardSlot {
+    const slot = slotAt(layout, stageX, stageY);
     return slot === 'ghost' ? layout.slots[layout.slots.length - 1] : slot;
 }
 
@@ -48,7 +48,15 @@ export function Canvas() {
     // Sans le décalage : le canvas ne se re-rend que quand la position d'insertion change.
     const boardDrag = useBoardDrag(
         useShallow(({ drag }) =>
-            drag ? { boardId: drag.boardId, targetIndex: drag.targetIndex, sourceIndex: drag.sourceIndex } : null,
+            drag
+                ? {
+                      targetIndex: drag.targetIndex,
+                      sourceIndex: drag.sourceIndex,
+                      markerX: drag.marker.x,
+                      markerY: drag.marker.y,
+                      markerHeight: drag.marker.height,
+                  }
+                : null,
         ),
     );
 
@@ -158,7 +166,7 @@ export function Canvas() {
         });
 
         const start = toStage(event.clientX, event.clientY);
-        const slot = marqueeSlotAt(layout, start.x);
+        const slot = marqueeSlotAt(layout, start.x, start.y);
         const boardId = slot.board.id;
         const isAdditive = event.shiftKey;
         // Avec Maj, on complète la sélection seulement si elle est sur le même board.
@@ -187,7 +195,7 @@ export function Canvas() {
                 const board = findBoard(useBoardStore.getState().workspace, boardId);
                 if (!board) return;
                 const current = toStage(clientX, clientY);
-                const area = boundsBetween(start.x - slot.x, start.y, current.x - slot.x, current.y);
+                const area = boundsBetween(start.x - slot.x, start.y - slot.y, current.x - slot.x, current.y - slot.y);
                 const inside = findElementsInside(board, area);
                 const selection = [...initial, ...inside.filter((id) => !initial.includes(id))];
                 const key = selection.join(',');
@@ -217,13 +225,13 @@ export function Canvas() {
         const stageY = (event.clientY - rect.top - viewportState.panY) / viewportState.zoom;
 
         const store = useBoardStore.getState();
-        const target = slotAt(layout, stageX);
+        const target = slotAt(layout, stageX, stageY);
         if (target === 'ghost') {
             const boardId = store.addBoard();
-            store.addElement(type, { x: stageX - layout.ghost.x, y: stageY }, 'exact', boardId);
+            store.addElement(type, { x: stageX - layout.ghost.x, y: stageY - layout.ghost.y }, 'exact', boardId);
             revealBoard(boardId);
         } else {
-            store.addElement(type, { x: stageX - target.x, y: stageY }, 'exact', target.board.id);
+            store.addElement(type, { x: stageX - target.x, y: stageY - target.y }, 'exact', target.board.id);
         }
     };
 
@@ -264,10 +272,7 @@ export function Canvas() {
                 {boardDrag && boardDrag.targetIndex !== boardDrag.sourceIndex && (
                     <div
                         className="board-insertion"
-                        style={{
-                            left: insertionMarkerX(layout, boardDrag.boardId, boardDrag.targetIndex),
-                            height: Math.max(...layout.slots.map((slot) => slot.height)),
-                        }}
+                        style={{ left: boardDrag.markerX, top: boardDrag.markerY, height: boardDrag.markerHeight }}
                     />
                 )}
             </div>
