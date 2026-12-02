@@ -1,0 +1,19 @@
+# Journal des modifications
+
+Toutes les modifications notables de Wirecrafter sont consignées dans ce fichier.
+
+Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet suit le [versionnage sémantique](https://semver.org/lang/fr/).
+
+## [Non publié]
+
+### Ajouté
+
+- Élément **Accordéon** : une section repliable avec un en-tête (titre, valeur optionnelle alignée à droite, chevron) et un état déplié ou replié, modifiable dans l'inspecteur. Les éléments posés dans une section dépliée forment son contenu ; repliée, elle se réduit à son en-tête.
+- Lignes **« libellé | valeur »** dans les listes : la valeur s'affiche alignée à droite et la liste perd ses puces (ex. : `Courses | 120,00 €`).
+
+## [0.1.0] - 2026-12-02
+
+Première version publique.
+
+[Non publié]: https://github.com/davidbailly-dev/wirecrafter/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/davidbailly-dev/wirecrafter/releases/tag/v0.1.0
