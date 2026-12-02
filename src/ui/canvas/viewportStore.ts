@@ -21,10 +21,13 @@ interface ViewportState {
     zoomAt: (factor: number, viewportX: number, viewportY: number) => void;
     zoomBy: (factor: number) => void;
     zoomTo: (zoom: number) => void;
-    /** Fait tenir la largeur de contenu donnée (à partir de x = 0 sur le stage) dans le viewport. */
+    /** Fait tenir la largeur de contenu donnée (à partir de x = 0 sur le stage) dans le viewport, en montrant le haut du stage. */
     fitContent: (contentWidth: number) => void;
-    /** Déplace la vue horizontalement pour rendre visible la plage du stage, sans changer le zoom. */
-    revealRange: (x: number, width: number) => void;
+    /**
+     * Déplace la vue, sans changer le zoom, pour montrer une zone du stage : centrée horizontalement
+     * si elle tient, alignée à gauche sinon, et son haut en haut de la vue.
+     */
+    revealArea: (x: number, y: number, width: number) => void;
     setPanMode: (isPanMode: boolean) => void;
     toggleGrid: () => void;
     /** Centre de la zone visible, en coordonnées de l'écran. */
@@ -71,10 +74,13 @@ export const useViewport = create<ViewportState>()((set, get) => ({
         set({ zoom, panX: (viewportWidth - contentWidth * zoom) / 2, panY: FIT_PADDING });
     },
 
-    revealRange: (x, width) => {
+    revealArea: (x, y, width) => {
         const { viewportWidth, zoom } = get();
         const fits = width * zoom <= viewportWidth - FIT_PADDING * 2;
-        set({ panX: fits ? viewportWidth / 2 - (x + width / 2) * zoom : FIT_PADDING - x * zoom });
+        set({
+            panX: fits ? viewportWidth / 2 - (x + width / 2) * zoom : FIT_PADDING - x * zoom,
+            panY: FIT_PADDING - y * zoom,
+        });
     },
 
     setPanMode: (isPanMode) => set({ isPanMode }),

@@ -7,23 +7,23 @@ function currentLayout() {
     return layoutBoards(useBoardStore.getState().workspace.boards);
 }
 
-/** Zoome pour que tous les boards, et l'emplacement « nouveau board », tiennent en largeur. */
+/** Zoome pour que la ligne de boards la plus large, emplacement « nouveau board » compris, tienne en largeur. */
 export function fitAllBoards(): void {
     useViewport.getState().fitContent(currentLayout().contentWidth);
 }
 
 export function revealBoard(boardId: string): void {
     const slot = findSlot(currentLayout(), boardId);
-    if (slot) useViewport.getState().revealRange(slot.x, slot.width);
+    if (slot) useViewport.getState().revealArea(slot.x, slot.y, slot.width);
 }
 
-/** Centre de la zone visible, relatif au board et ramené à l'intérieur de celui-ci horizontalement. */
+/** Centre de la zone visible, relatif au board et ramené à l'intérieur de son écran. */
 export function visibleCenterOnBoard(boardId: string): Position {
     const center = useViewport.getState().getVisibleCenter();
     const slot = findSlot(currentLayout(), boardId);
     if (!slot) return center;
     return {
         x: Math.min(slot.width, Math.max(0, center.x - slot.x)),
-        y: Math.min(slot.frame.height, Math.max(0, center.y)),
+        y: Math.min(slot.frame.height, Math.max(0, center.y - slot.y)),
     };
 }

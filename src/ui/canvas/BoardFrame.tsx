@@ -20,7 +20,8 @@ interface BoardFrameProps {
 
 export const BoardFrame = memo(function BoardFrame({ slot, isActive, canRemove, selectedIds, showGrid }: BoardFrameProps) {
     const { board, frame } = slot;
-    const dragOffset = useBoardDrag((state) => (state.drag?.boardId === board.id ? state.drag.offsetX : null));
+    const dragOffsetX = useBoardDrag((state) => (state.drag?.boardId === board.id ? state.drag.offsetX : null));
+    const dragOffsetY = useBoardDrag((state) => (state.drag?.boardId === board.id ? state.drag.offsetY : null));
 
     // Active le board ; l'événement continue de remonter pour que le canvas gère la sélection (clic, rectangle).
     const handlePointerDown = (event: PointerEvent) => {
@@ -59,7 +60,7 @@ export const BoardFrame = memo(function BoardFrame({ slot, isActive, canRemove, 
     };
 
     const isScrollable = slot.height > frame.height;
-    const isDragged = dragOffset !== null;
+    const isDragged = dragOffsetX !== null;
     const className = ['frame', showGrid && 'frame--grid', isActive && 'frame--active', isDragged && 'frame--dragged']
         .filter(Boolean)
         .join(' ');
@@ -69,9 +70,10 @@ export const BoardFrame = memo(function BoardFrame({ slot, isActive, canRemove, 
             className={className}
             style={{
                 left: slot.x,
+                top: slot.y,
                 width: slot.width,
                 height: slot.height,
-                transform: isDragged ? `translateX(${dragOffset}px)` : undefined,
+                transform: isDragged ? `translate(${dragOffsetX}px, ${dragOffsetY}px)` : undefined,
             }}
             onPointerDown={handlePointerDown}
         >
@@ -192,7 +194,7 @@ export function NewBoardPlaceholder({ ghost }: { ghost: GhostSlot }) {
         <button
             type="button"
             className="frame-ghost"
-            style={{ left: ghost.x, width: ghost.width, height: ghost.height }}
+            style={{ left: ghost.x, top: ghost.y, width: ghost.width, height: ghost.height }}
             onClick={handleClick}
             title="Ajouter un écran"
         >

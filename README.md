@@ -39,7 +39,7 @@ L'imbrication est déduite de la disposition : un élément placé entièrement 
 
 - **Ajouter un élément** : glisse-le depuis la palette sur un écran, ou clique dessus.
 - **Modifier un élément** : sélectionne-le pour l'éditer dans l'inspecteur, ou double-clique pour changer son texte directement. L'inspecteur donne aussi la syntaxe attendue pour chaque élément (par exemple `|` pour séparer les colonnes d'un tableau).
-- **Gérer les écrans** : le bouton « Ajouter un écran » se trouve à côté des écrans existants. Chaque écran peut être déplacé, dupliqué, exporté ou supprimé depuis son en-tête.
+- **Gérer les écrans** : les écrans sont rangés par lignes de quatre, dans l'ordre du workspace. L'emplacement « Nouvel écran », après le dernier, en ajoute un. Chaque écran peut être déplacé (y compris vers une autre ligne), dupliqué, exporté ou supprimé depuis son en-tête. « Ajuster » cadre la ligne la plus large.
 - **Gérer les workspaces** : le menu en haut à gauche permet d'en créer, d'en ouvrir, de les renommer ou de les supprimer.
 
 ### Raccourcis clavier
