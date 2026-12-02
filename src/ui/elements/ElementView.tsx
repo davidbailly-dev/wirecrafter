@@ -119,7 +119,7 @@ function DateWheel({ element }: { element: WireframeElement }) {
     );
 }
 
-/** A Lucide icon when the label names one, otherwise the label as a glyph (character, emoji). */
+/** Une icône Lucide quand le libellé en nomme une, sinon le libellé comme glyphe (caractère, emoji). */
 function IconView({ element }: { element: WireframeElement }) {
     const { label, width, height } = element;
     const size = Math.min(width, height);
@@ -148,7 +148,7 @@ function ScrollbarHint({ overflow }: { overflow: ElementPropertyValue<'overflow'
     return <span className={`wf-scrollbar wf-scrollbar--${overflow}`} aria-hidden />;
 }
 
-/** Pure rendering of an element, without any interaction. */
+/** Rendu pur d'un élément, sans aucune interaction. */
 export function ElementView({ element }: { element: WireframeElement }) {
     const { type, label, height } = element;
 

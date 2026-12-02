@@ -54,7 +54,7 @@ export function Canvas() {
 
     const layout = layoutBoards(boards);
 
-    // Track the viewport size.
+    // Suit la taille du viewport.
     useLayoutEffect(() => {
         const viewport = viewportRef.current!;
         const observer = new ResizeObserver(([entry]) =>
@@ -64,13 +64,13 @@ export function Canvas() {
         return () => observer.disconnect();
     }, []);
 
-    // Fit everything once the viewport size is known, and when another workspace is opened.
+    // Cadre tout le contenu dès que la taille du viewport est connue, et à l'ouverture d'un autre workspace.
     const workspaceId = useBoardStore((state) => state.workspace.id);
     useLayoutEffect(() => {
         if (isReady) fitAllBoards();
     }, [isReady, workspaceId]);
 
-    // Wheel: pan, or zoom with Ctrl / pinch. Needs a non-passive listener.
+    // Molette : déplacement de la vue, ou zoom avec Ctrl / pincement. Nécessite un écouteur non passif.
     useEffect(() => {
         const viewport = viewportRef.current!;
         const handleWheel = (event: WheelEvent) => {
@@ -93,7 +93,7 @@ export function Canvas() {
         return () => viewport.removeEventListener('wheel', handleWheel);
     }, []);
 
-    // Space held = pan mode.
+    // Espace maintenu = mode déplacement de la vue.
     useEffect(() => {
         const { setPanMode } = useViewport.getState();
         const handleKeyDown = (event: KeyboardEvent) => {
@@ -205,7 +205,7 @@ export function Canvas() {
         event.dataTransfer.dropEffect = 'copy';
     };
 
-    /** Drops on the closest board, or on a new board when released over the placeholder. */
+    /** Dépose sur le board le plus proche, ou sur un nouveau board quand on relâche au-dessus de l'emplacement grisé. */
     const handleDrop = (event: DragEvent) => {
         const type = event.dataTransfer.getData(PALETTE_MIME);
         if (!isElementType(type) || !viewportRef.current) return;

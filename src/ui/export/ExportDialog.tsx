@@ -4,7 +4,7 @@ import { useExportDialog } from './exportDialogStore';
 
 const COPIED_FEEDBACK_MS = 2000;
 
-/** Shows where the export was written, a preview, and a copy button (to paste it in a prompt). */
+/** Affiche l'emplacement de l'export, un aperçu et un bouton de copie (pour le coller dans un prompt). */
 export function ExportDialog() {
     const file = useExportDialog((state) => state.file);
     const subject = useExportDialog((state) => state.subject);

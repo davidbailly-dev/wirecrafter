@@ -2,12 +2,12 @@ import { createWorkspaceSession } from './application/workspaceSession';
 import { createHttpExportWriter } from './infrastructure/httpExportWriter';
 import { createHttpWorkspaceRepository } from './infrastructure/httpWorkspaceRepository';
 
-/** Wires the application layer to its infrastructure implementations. */
+/** Relie la couche application à ses implémentations d'infrastructure. */
 export const useWorkspaceSession = createWorkspaceSession(createHttpWorkspaceRepository());
 
 export const exportWriter = createHttpExportWriter();
 
-// Same reason as the stores: a hot update would create a second, disconnected session.
+// Même raison que pour les stores : une mise à jour à chaud créerait une seconde session, déconnectée.
 if (import.meta.hot) {
     import.meta.hot.accept(() => window.location.reload());
 }

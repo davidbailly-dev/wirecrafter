@@ -4,7 +4,7 @@ import { deserializeWorkspace, serializeWorkspace } from './workspaceSerializer'
 /** Les navigateurs refusent une requête `keepalive` dont le corps dépasse 64 Kio. */
 export const KEEPALIVE_MAX_BODY_BYTES = 64 * 1024;
 
-/** WorkspaceRepository backed by the dev server API (server/workspaceApiPlugin.ts). */
+/** WorkspaceRepository qui s'appuie sur l'API du serveur de dev (server/workspaceApiPlugin.ts). */
 export function createHttpWorkspaceRepository(baseUrl = '/api'): WorkspaceRepository {
     async function request<T>(path: string, init?: RequestInit): Promise<T> {
         const response = await fetch(`${baseUrl}${path}`, {
@@ -17,7 +17,7 @@ export function createHttpWorkspaceRepository(baseUrl = '/api'): WorkspaceReposi
                 const body = await response.json();
                 if (typeof body?.error === 'string') message = body.error;
             } catch {
-                // Not a JSON error body.
+                // Le corps de l'erreur n'est pas du JSON.
             }
             throw new Error(message);
         }

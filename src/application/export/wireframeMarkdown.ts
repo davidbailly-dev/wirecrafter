@@ -16,8 +16,8 @@ import type { ElementType, WireframeElement } from '../../domain/element/Wirefra
 import { slugify } from '../../domain/shared/slugify';
 
 /**
- * Export of a workspace, or of a single board, as Markdown meant to be read by an AI agent:
- * a structured, deterministic description (same wireframe → same file) in French.
+ * Export d'un workspace, ou d'un seul board, en Markdown destiné à un agent IA :
+ * une description structurée et déterministe (même wireframe → même fichier), en français.
  */
 
 export const EXPORT_FORMAT = 'wirecrafter/wireframe-export';
@@ -28,7 +28,7 @@ export interface ExportFile {
     content: string;
 }
 
-/** Meaning of each component, listed at the end of the file for the components in use. */
+/** Signification de chaque composant, listée en fin de fichier pour les composants utilisés. */
 const LEGEND: Record<ElementType, string> = {
     container: 'zone qui regroupe d’autres éléments (section, panneau, cadre)',
     divider: 'ligne de séparation, éventuellement avec un texte au centre',
@@ -122,9 +122,9 @@ function geometry(element: WireframeElement): string {
 
 interface Description {
     summary: string;
-    /** Lines shown under the element (list items, table). */
+    /** Lignes affichées sous l'élément (éléments de liste, tableau). */
     details?: string[];
-    /** Details are a Markdown table, which needs blank lines around it. */
+    /** Le détail est un tableau Markdown, qui doit être entouré de lignes vides. */
     isTable?: boolean;
 }
 
@@ -254,12 +254,12 @@ function renderBoard(board: Board, title: string, lines: string[]): void {
     lines.push('');
 }
 
-/** YAML scalar: JSON strings are valid YAML. */
+/** Scalaire YAML : une chaîne JSON est du YAML valide. */
 function yamlString(value: string): string {
     return JSON.stringify(value);
 }
 
-/** Exports the whole workspace, or only `boardId` when given. */
+/** Exporte tout le workspace, ou seulement `boardId` s'il est donné. */
 export function renderWireframeExport(workspace: Workspace, boardId?: string): ExportFile {
     const board = boardId ? workspace.boards.find((candidate) => candidate.id === boardId) : undefined;
     if (boardId && !board) throw new Error(`Écran introuvable : ${boardId}`);
@@ -295,7 +295,7 @@ export function renderWireframeExport(workspace: Workspace, boardId?: string): E
     }
 
     const fileName = board ? `${slugify(workspace.name)}--${slugify(board.name)}.md` : `${slugify(workspace.name)}.md`;
-    // Blocks (tables, sections) each add a blank line: keep only one between them.
+    // Chaque bloc (tableau, section) ajoute une ligne vide : on n'en garde qu'une entre deux blocs.
     const content = lines.filter((line, index) => line !== '' || lines[index - 1] !== '').join('\n');
     return { fileName, content };
 }

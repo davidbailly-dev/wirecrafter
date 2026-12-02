@@ -1,4 +1,4 @@
-/** `base`, or `base 2`, `base 3`… when the name is already taken. */
+/** `base`, ou `base 2`, `base 3`… quand le nom est déjà pris. */
 export function uniqueName(base: string, existingNames: Iterable<string>): string {
     const names = new Set(existingNames);
     if (!names.has(base)) return base;

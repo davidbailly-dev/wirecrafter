@@ -3,8 +3,8 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from 'node:fs/promi
 import path from 'node:path';
 
 /**
- * Stores workspace documents as JSON files in a directory, one file per workspace named `<id>.json`.
- * Only the document envelope is checked here; the content is validated by the client serializer.
+ * Enregistre les documents de workspace en fichiers JSON dans un dossier, un fichier `<id>.json` par workspace.
+ * Seule l'enveloppe du document est vérifiée ici ; le contenu est validé par le sérialiseur du client.
  */
 
 export const WORKSPACE_FORMAT = 'wirecrafter/workspace';
@@ -29,7 +29,7 @@ export class StorageError extends Error {
 }
 
 export interface DirectoryStoreOptions {
-    /** Deleted files are moved there instead of being removed. */
+    /** Les fichiers supprimés y sont déplacés au lieu d'être effacés. */
     trashDirectory?: string;
     readOnly?: boolean;
 }
@@ -60,7 +60,7 @@ function isMissingFile(error: unknown): boolean {
 }
 
 export function createDirectoryStore(directory: string, options: DirectoryStoreOptions = {}): DirectoryStore {
-    /** The id is checked so that no path can escape the directory. */
+    /** L'id est vérifié pour qu'aucun chemin ne puisse sortir du dossier. */
     const fileOf = (id: string) => {
         if (!ID_PATTERN.test(id)) throw new StorageError(`Identifiant invalide : ${id}`, 400);
         return path.join(directory, `${id}.json`);
@@ -148,10 +148,10 @@ export function createDirectoryStore(directory: string, options: DirectoryStoreO
             const existing = JSON.parse(await readFile(file, 'utf8'));
             if (typeof existing?.createdAt === 'string') createdAt = existing.createdAt;
         } catch {
-            // New workspace.
+            // Nouveau workspace.
         }
 
-        // Stable key order for readable files and diffs.
+        // Ordre des clés stable : fichiers et diffs lisibles.
         const { format, version, name, boards, id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = document;
         const content = { format, version, id, name, createdAt, updatedAt: now, ...rest, boards };
 

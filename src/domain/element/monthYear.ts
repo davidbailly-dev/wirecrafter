@@ -44,7 +44,7 @@ const MONTH_NAMES = [
 ];
 
 export interface MonthYear {
-    /** 0-based month index, or null when no month is recognized. */
+    /** Index du mois à partir de 0, ou `null` quand aucun mois n'est reconnu. */
     month: number | null;
     year: string | null;
 }
@@ -56,7 +56,7 @@ function normalize(value: string): string {
         .replace(/\p{Diacritic}/gu, '');
 }
 
-/** Reads a free label such as "Mars 2026", "sept. 2025" or "2024". */
+/** Lit un libellé libre comme « Mars 2026 », « sept. 2025 » ou « 2024 ». */
 export function parseMonthYear(label: string): MonthYear {
     const year = label.match(/\d{4}/)?.[0] ?? null;
     const words = normalize(label).match(/\p{L}+/gu) ?? [];
@@ -73,7 +73,7 @@ export function parseMonthYear(label: string): MonthYear {
     return { month, year };
 }
 
-/** Month index after moving `offset` steps on a looping month wheel. */
+/** Index du mois après un déplacement de `offset` crans sur une roue des mois qui boucle. */
 export function shiftMonth(month: number, offset: number): number {
     return (((month + offset) % 12) + 12) % 12;
 }

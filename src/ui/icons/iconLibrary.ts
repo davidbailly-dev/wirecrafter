@@ -1,9 +1,9 @@
 import { icons, type LucideIcon } from 'lucide-react';
 
 /**
- * Adapter over the Lucide icon set.
- * The domain only stores an icon name (e.g. "shopping-cart") in the element label;
- * resolving it to a drawable icon is a presentation concern.
+ * Adaptateur au-dessus du jeu d'icônes Lucide.
+ * Le domaine ne stocke qu'un nom d'icône (ex. : « shopping-cart ») dans le libellé de l'élément ;
+ * le transformer en icône affichable relève de la présentation.
  */
 export interface IconEntry {
     name: string;
@@ -18,7 +18,7 @@ export interface IconSearchResult {
 
 export const ICON_SEARCH_LIMIT = 120;
 
-/** Common web-app icons shown by default, with French keywords for the search. */
+/** Icônes courantes d'application web, affichées par défaut, avec des mots-clés français pour la recherche. */
 const CURATED_KEYWORDS: [string, string][] = [
     ['Search', 'recherche loupe'],
     ['House', 'accueil maison'],
@@ -83,7 +83,7 @@ function normalizeText(value: string): string {
         .replace(/\p{Diacritic}/gu, '');
 }
 
-/** Lookup key tolerant to case and separators: "Arrow Right", "arrow-right", "ArrowRight". */
+/** Clé de recherche insensible à la casse et aux séparateurs : « Arrow Right », « arrow-right », « ArrowRight ». */
 function compactKey(value: string): string {
     return normalizeText(value).replace(/[^a-z0-9]/g, '');
 }
@@ -120,7 +120,7 @@ function relevance(entry: IconEntry, query: string): number {
     return 3;
 }
 
-/** Empty query: curated icons. Otherwise every term must match the name or a keyword. */
+/** Recherche vide : icônes sélectionnées. Sinon, chaque terme doit correspondre au nom ou à un mot-clé. */
 export function searchIcons(query: string, limit: number = ICON_SEARCH_LIMIT): IconSearchResult {
     const normalized = normalizeText(query).trim();
     if (!normalized) return { items: CURATED_ICONS, total: CURATED_ICONS.length };

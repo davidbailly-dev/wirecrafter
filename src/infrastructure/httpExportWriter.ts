@@ -1,6 +1,6 @@
 import type { ExportWriter } from '../application/export/exportWriter';
 
-/** ExportWriter backed by the dev server API (writes in exports/). */
+/** ExportWriter qui s'appuie sur l'API du serveur de dev (écrit dans exports/). */
 export function createHttpExportWriter(baseUrl = '/api'): ExportWriter {
     return {
         write: async ({ fileName, content }) => {

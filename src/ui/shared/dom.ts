@@ -8,14 +8,14 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     );
 }
 
-/** Blurs the focused field so that its pending edit is committed before another interaction. */
+/** Retire le focus du champ actif pour que sa modification en cours soit validée avant une autre interaction. */
 export function blurActiveElement(): void {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
 /**
- * Follows the pointer from a pointerdown event until it is released.
- * `onMove` receives the total screen-space delta since the start.
+ * Suit le pointeur depuis un événement pointerdown jusqu'à ce qu'il soit relâché.
+ * `onMove` reçoit le déplacement total depuis le début, en coordonnées écran.
  */
 export function trackPointer(
     startEvent: { clientX: number; clientY: number },

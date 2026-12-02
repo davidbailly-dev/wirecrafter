@@ -6,7 +6,7 @@ function element(id: string, type: ElementType, x: number, y: number, width: num
     return { id, type, x, y, width, height, label: id };
 }
 
-/** Compact view of a tree: ids, rows as arrays, children after ">". */
+/** Vue compacte d'un arbre : les ids, les lignes en tableaux, les enfants après « > ». */
 function shape(nodes: ReadingNode[]): unknown[] {
     return nodes.map((node) => {
         if (node.kind === 'row') return shape(node.children);

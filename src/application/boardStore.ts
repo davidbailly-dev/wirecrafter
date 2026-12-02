@@ -45,21 +45,21 @@ const NO_SELECTION: readonly string[] = Object.freeze([]);
 
 export interface BoardState {
     workspace: Workspace;
-    /** Board targeted by the toolbar (format, clear) and by palette clicks. */
+    /** Board visé par la barre d'outils (format, effacement) et par les clics dans la palette. */
     activeBoardId: string;
     /** Éléments sélectionnés, tous sur le même board, dans l'ordre où ils ont été sélectionnés. */
     selectedIds: readonly string[];
     past: Workspace[];
     future: Workspace[];
-    /** Workspace captured at the start of a continuous gesture (drag, resize, typing). */
+    /** Workspace capturé au début d'un geste continu (glisser, redimensionnement, saisie). */
     gestureSnapshot: Workspace | null;
-    /** Internal clipboard, outside of the undo history. */
+    /** Presse-papiers interne, hors de l'historique d'annulation. */
     clipboard: CopiedElements | null;
 
     /**
-     * Adds an element to a board (the active one by default), `center` being relative to that board.
-     * `exact`: centered on the given point (drop).
-     * `auto`: pushed down to avoid overlapping other elements (palette click).
+     * Ajoute un élément à un board (l'actif par défaut), `center` étant relatif à ce board.
+     * `exact` : centré sur le point donné (dépôt).
+     * `auto` : décalé vers le bas pour ne chevaucher aucun autre élément (clic dans la palette).
      */
     addElement: (type: ElementType, center: Position, placement: 'exact' | 'auto', boardId?: string) => void;
     /** Sélectionne uniquement cet élément (`null` : vide la sélection). */
@@ -80,9 +80,9 @@ export interface BoardState {
     endGesture: () => void;
     deleteSelected: () => void;
     duplicateSelected: () => void;
-    /** Returns false when nothing is selected. */
+    /** Renvoie `false` quand rien n'est sélectionné. */
     copySelected: () => boolean;
-    /** Pastes into the active board. Returns false when the clipboard is empty. */
+    /** Colle dans le board actif. Renvoie `false` quand le presse-papiers est vide. */
     paste: () => boolean;
     bringSelectedToFront: () => void;
     sendSelectedToBack: () => void;
@@ -93,7 +93,7 @@ export interface BoardState {
     /** Aperçu de la hauteur de page pendant un geste (cf. `beginGesture`), sans étape d'historique. */
     previewPageHeight: (boardId: string, height: number) => void;
     clearBoard: () => void;
-    /** Appends a board, makes it active and returns its id. */
+    /** Ajoute un board à la fin, l'active et renvoie son id. */
     addBoard: () => string;
     removeBoard: (boardId: string) => void;
     renameBoard: (boardId: string, name: string) => void;
@@ -102,7 +102,7 @@ export interface BoardState {
     /** Déplace un board à la position `toIndex` (une étape d'historique) et l'active. */
     moveBoard: (boardId: string, toIndex: number) => void;
     setActiveBoard: (boardId: string) => void;
-    /** Replaces the whole workspace (opening a file): history and selection are reset. */
+    /** Remplace tout le workspace (ouverture d'un fichier) : l'historique et la sélection sont réinitialisés. */
     loadWorkspace: (workspace: Workspace) => void;
     renameWorkspace: (name: string) => void;
     undo: () => void;
@@ -113,14 +113,14 @@ const DEFAULT_WORKSPACE_NAME = 'Mon workspace';
 
 export function createBoardStore(initialWorkspace: Workspace = createWorkspace(generateId(), DEFAULT_WORKSPACE_NAME)) {
     return create<BoardState>()((set, get) => {
-        /** Applies a change as a single undoable step. */
+        /** Applique une modification en une seule étape d'historique. */
         const commit = (next: Workspace, extra: Partial<BoardState> = {}) => {
             const { workspace, past } = get();
             if (next === workspace) return;
             set({ workspace: next, past: [...past, workspace].slice(-HISTORY_LIMIT), future: [], ...extra });
         };
 
-        /** Applies `change` to the board holding the element. */
+        /** Applique `change` au board qui contient l'élément. */
         const changeElementBoard = (workspace: Workspace, elementId: string, change: (board: Board) => Board) => {
             const board = findBoardOfElement(workspace, elementId);
             return board ? replaceBoard(workspace, change(board)) : workspace;
@@ -132,14 +132,14 @@ export function createBoardStore(initialWorkspace: Workspace = createWorkspace(g
             if (board) commit(replaceBoard(workspace, change(board)));
         };
 
-        /** Runs `action` with the board holding the selection and the ids still present on it. */
+        /** Exécute `action` avec le board qui contient la sélection et les ids encore présents dessus. */
         const withSelection = (action: (workspace: Workspace, board: Board, ids: readonly string[]) => void) => {
             const { workspace, selectedIds } = get();
             const board = findSelectionBoard(workspace, selectedIds);
             if (board) action(workspace, board, keepExisting(board, selectedIds));
         };
 
-        /** Keeps selection and active board valid after history navigation. */
+        /** Garde la sélection et le board actif valides après une navigation dans l'historique. */
         const restore = (workspace: Workspace) => {
             const { selectedIds, activeBoardId } = get();
             return {
@@ -169,7 +169,7 @@ export function createBoardStore(initialWorkspace: Workspace = createWorkspace(g
                     placement === 'auto'
                         ? findFreeSpotBelow(board, {
                               ...created,
-                              // Keep it inside the frame horizontally; full-width elements start at the top.
+                              // Reste dans l'écran horizontalement ; les éléments pleine largeur commencent en haut.
                               x: Math.min(Math.max(0, created.x), Math.max(0, frame.width - created.width)),
                               y: ELEMENT_CATALOG[type].fullWidth ? 0 : created.y,
                           })
@@ -429,8 +429,8 @@ function validSelection(workspace: Workspace, ids: readonly string[]): readonly 
     return kept.length === ids.length ? ids : kept.length > 0 ? kept : NO_SELECTION;
 }
 
-// Hot-updating a store module would create a second store instance, while long-lived
-// listeners (keyboard shortcuts) keep the old one. Reload the page instead.
+// Une mise à jour à chaud du module créerait une seconde instance du store, alors que les écouteurs
+// de longue durée (raccourcis clavier) gardent l'ancienne. On recharge la page à la place.
 if (import.meta.hot) {
     import.meta.hot.accept(() => window.location.reload());
 }

@@ -3,13 +3,13 @@ import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { StorageError } from './workspaceStorage.ts';
 
-/** Markdown exports written in a directory; an export of the same scope overwrites the previous one. */
+/** Exports Markdown écrits dans un dossier ; un export de même portée remplace le précédent. */
 
 const FILE_NAME_PATTERN = /^[a-z0-9][a-z0-9-]{0,150}\.md$/;
 const MAX_CONTENT_LENGTH = 5 * 1024 * 1024;
 
 export interface ExportStore {
-    /** Returns the absolute path of the written file. */
+    /** Renvoie le chemin absolu du fichier écrit. */
     write: (fileName: string, content: unknown) => Promise<string>;
 }
 

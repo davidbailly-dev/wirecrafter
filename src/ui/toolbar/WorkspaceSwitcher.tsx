@@ -30,11 +30,11 @@ export function WorkspaceSwitcher() {
 
     const [isOpen, setIsOpen] = useState(false);
     const [isRenaming, setIsRenaming] = useState(false);
-    /** Workspace being renamed inside the menu. */
+    /** Workspace en cours de renommage dans le menu. */
     const [renamingId, setRenamingId] = useState<string | null>(null);
     const rootRef = useRef<HTMLDivElement>(null);
 
-    // Close the menu on outside click or Escape.
+    // Ferme le menu sur un clic à l'extérieur ou sur Échap.
     useEffect(() => {
         if (!isOpen) return;
         const handlePointerDown = (event: PointerEvent) => {
@@ -66,7 +66,7 @@ export function WorkspaceSwitcher() {
     const handleCreate = async (templateId?: string) => {
         setIsOpen(false);
         await session.createWorkspace(templateId);
-        // A blank workspace gets a generic name: offer to rename it right away.
+        // Un workspace vide reçoit un nom générique : on propose de le renommer tout de suite.
         if (!templateId) setIsRenaming(true);
     };
 
@@ -111,7 +111,7 @@ export function WorkspaceSwitcher() {
                         const isCurrent = summary.id === workspaceId;
                         const name = isCurrent ? workspaceName : summary.name;
                         return (
-                            // The row opens the workspace; its name renames it.
+                            // La ligne ouvre le workspace ; son nom permet de le renommer.
                             <div
                                 key={summary.id}
                                 role="menuitem"
@@ -206,14 +206,14 @@ interface WorkspaceNameInputProps {
     onClose: () => void;
 }
 
-/** Enter or blur validates, Escape cancels. */
+/** Entrée ou perte du focus valide, Échap annule. */
 function WorkspaceNameInput({ className, name, onCommit, onClose }: WorkspaceNameInputProps) {
     const isCancelled = useRef(false);
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
         if (event.key === 'Enter') event.currentTarget.blur();
         if (event.key === 'Escape') {
-            // Cancels the rename only, without closing the menu.
+            // Annule seulement le renommage, sans fermer le menu.
             event.stopPropagation();
             isCancelled.current = true;
             event.currentTarget.blur();

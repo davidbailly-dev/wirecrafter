@@ -5,8 +5,8 @@ import type { Bounds, ElementPatch, WireframeElement } from '../element/Wirefram
 import { FRAME_PRESETS, type FramePresetId } from './Frame';
 
 /**
- * A board is a single screen being wireframed (element coordinates are relative to it).
- * The order of `elements` is the z-order (last = on top).
+ * Un board est un écran en cours de maquettage (les coordonnées des éléments lui sont relatives).
+ * L'ordre de `elements` est l'ordre d'empilement (le dernier est au premier plan).
  */
 export interface Board {
     id: string;
@@ -30,7 +30,7 @@ export function findElement(board: Board, id: string): WireframeElement | undefi
     return board.elements.find((element) => element.id === id);
 }
 
-/** Shifts the element diagonally until no other element starts at the same position. */
+/** Décale l'élément en diagonale jusqu'à ce qu'aucun autre élément ne démarre à la même position. */
 export function findFreeSpot(board: Board, element: WireframeElement): WireframeElement {
     let candidate = element;
     while (board.elements.some((other) => other.x === candidate.x && other.y === candidate.y)) {
@@ -43,7 +43,7 @@ function intersects(a: Bounds, b: Bounds): boolean {
     return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
-/** Pushes the element down until it overlaps no other element. */
+/** Décale l'élément vers le bas jusqu'à ce qu'il ne chevauche plus aucun autre élément. */
 export function findFreeSpotBelow(board: Board, element: WireframeElement): WireframeElement {
     let candidate = element;
     for (;;) {
@@ -81,7 +81,7 @@ function isSameElement(a: WireframeElement, b: WireframeElement): boolean {
     );
 }
 
-/** Returns the same board instance when the patch changes nothing. */
+/** Renvoie la même instance du board quand la modification ne change rien. */
 export function updateElement(board: Board, id: string, patch: ElementPatch): Board {
     const index = board.elements.findIndex((element) => element.id === id);
     if (index < 0) return board;
@@ -138,7 +138,7 @@ function placeGroup(board: Board, group: WireframeElement[], initialOffset: numb
     return group.map((element) => ({ ...element, x: element.x + offset, y: element.y + offset }));
 }
 
-/** Elements copied from a board, with the width of its frame to adapt full-width elements. */
+/** Éléments copiés depuis un board, avec la largeur de son écran pour adapter les éléments pleine largeur. */
 export interface CopiedElements {
     elements: WireframeElement[];
     sourceFrameWidth: number;
@@ -150,9 +150,9 @@ export function copyElements(board: Board, ids: readonly string[], sourceFrameWi
 }
 
 /**
- * Pastes copies into the board: same positions as the originals, shifted when those spots are taken
- * (pasting on the source board). The group is kept inside the frame horizontally.
- * `newIds` are given in the order of `copied.elements`.
+ * Colle des copies dans le board : mêmes positions que les originaux, décalées si ces places sont prises
+ * (collage sur le board source). Le groupe reste dans l'écran horizontalement.
+ * `newIds` sont donnés dans l'ordre de `copied.elements`.
  */
 export function pasteElements(board: Board, copied: CopiedElements, newIds: readonly string[], frameWidth: number): Board {
     const { elements, sourceFrameWidth } = copied;
@@ -172,7 +172,7 @@ export function pasteElements(board: Board, copied: CopiedElements, newIds: read
     return { ...board, elements: [...board.elements, ...placeGroup(board, shifted, 0)] };
 }
 
-/** Duplicates the elements with an offset, on top of the others. `newIds` follow the z-order of the sources. */
+/** Duplique les éléments avec un décalage, au premier plan. `newIds` suivent l'ordre d'empilement des sources. */
 export function duplicateElements(board: Board, ids: readonly string[], newIds: readonly string[]): Board {
     const sources = pickElements(board, ids);
     if (sources.length === 0) return board;

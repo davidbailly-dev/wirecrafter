@@ -88,7 +88,7 @@ function ElementProperties({ element }: { element: WireframeElement }) {
     const store = useBoardStore.getState();
     const definition = ELEMENT_CATALOG[element.type];
 
-    // Each field edit (focus → blur) is a single undoable step.
+    // Chaque modification d'un champ (focus → blur) est une seule étape d'historique.
     const fieldEvents = {
         onFocus: () => store.beginGesture(),
         onBlur: () => store.endGesture(),

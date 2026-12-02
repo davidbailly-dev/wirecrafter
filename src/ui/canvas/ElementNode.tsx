@@ -45,7 +45,7 @@ export const ElementNode = memo(function ElementNode({ element, isSelected, isSo
             event.stopPropagation();
             return;
         }
-        // Let the canvas handle panning (middle button or space held).
+        // Laisse le canvas gérer le déplacement de la vue (bouton du milieu ou espace maintenu).
         if (event.button !== 0 || useViewport.getState().isPanMode) return;
 
         event.stopPropagation();
@@ -124,7 +124,7 @@ export const ElementNode = memo(function ElementNode({ element, isSelected, isSo
     };
 
     const handleDoubleClick = () => {
-        // Icons are chosen in the inspector picker rather than typed.
+        // Les icônes se choisissent dans le sélecteur de l'inspecteur plutôt qu'au clavier.
         if (element.type === 'icon') document.getElementById(ICON_SEARCH_INPUT_ID)?.focus();
         else if (hasLabel(element.type)) setIsEditing(true);
     };

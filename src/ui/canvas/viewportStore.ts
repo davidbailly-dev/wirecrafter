@@ -17,17 +17,17 @@ interface ViewportState {
     setViewportSize: (width: number, height: number) => void;
     setPan: (x: number, y: number) => void;
     panBy: (dx: number, dy: number) => void;
-    /** Zooms by a factor, keeping the given viewport point fixed. */
+    /** Zoome d'un facteur donné, en gardant fixe le point du viewport indiqué. */
     zoomAt: (factor: number, viewportX: number, viewportY: number) => void;
     zoomBy: (factor: number) => void;
     zoomTo: (zoom: number) => void;
-    /** Fits the given content width (starting at stage x = 0) in the viewport. */
+    /** Fait tenir la largeur de contenu donnée (à partir de x = 0 sur le stage) dans le viewport. */
     fitContent: (contentWidth: number) => void;
-    /** Pans horizontally so that the stage range is visible, keeping the zoom. */
+    /** Déplace la vue horizontalement pour rendre visible la plage du stage, sans changer le zoom. */
     revealRange: (x: number, width: number) => void;
     setPanMode: (isPanMode: boolean) => void;
     toggleGrid: () => void;
-    /** Center of the visible area, in frame coordinates. */
+    /** Centre de la zone visible, en coordonnées de l'écran. */
     getVisibleCenter: () => Position;
 }
 
@@ -90,8 +90,8 @@ export const useViewport = create<ViewportState>()((set, get) => ({
     },
 }));
 
-// Hot-updating a store module would create a second store instance, while long-lived
-// listeners (keyboard shortcuts) keep the old one. Reload the page instead.
+// Une mise à jour à chaud du module créerait une seconde instance du store, alors que les écouteurs
+// de longue durée (raccourcis clavier) gardent l'ancienne. On recharge la page à la place.
 if (import.meta.hot) {
     import.meta.hot.accept(() => window.location.reload());
 }

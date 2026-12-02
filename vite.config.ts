@@ -6,12 +6,12 @@ export default defineConfig({
     plugins: [react(), workspaceApiPlugin()],
     server: {
         watch: {
-            // Saved workspaces and exports are data, not source code.
+            // Les workspaces enregistrés et les exports sont des données, pas du code source.
             ignored: ['**/workspaces/**', '**/exports/**'],
         },
     },
     build: {
-        // The whole Lucide set is bundled on purpose (icon search); fine for a local app.
+        // Tout le jeu Lucide est inclus volontairement (recherche d'icônes) ; acceptable pour une application locale.
         chunkSizeWarningLimit: 1500,
     },
 });
