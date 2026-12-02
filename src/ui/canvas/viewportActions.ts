@@ -17,6 +17,12 @@ export function revealBoard(boardId: string): void {
     if (slot) useViewport.getState().revealArea(slot.x, slot.y, slot.width);
 }
 
+/** Cadre l'écran du board (le haut de la page s'il défile) et le centre. */
+export function focusBoard(boardId: string): void {
+    const slot = findSlot(currentLayout(), boardId);
+    if (slot) useViewport.getState().focusArea(slot.x, slot.y, slot.width, slot.frame.height);
+}
+
 /** Centre de la zone visible, relatif au board et ramené à l'intérieur de son écran. */
 export function visibleCenterOnBoard(boardId: string): Position {
     const center = useViewport.getState().getVisibleCenter();

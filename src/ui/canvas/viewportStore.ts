@@ -28,6 +28,8 @@ interface ViewportState {
      * si elle tient, alignée à gauche sinon, et son haut en haut de la vue.
      */
     revealArea: (x: number, y: number, width: number) => void;
+    /** Zoome (sans dépasser 100 %) pour que la zone du stage tienne dans le viewport, et la centre. */
+    focusArea: (x: number, y: number, width: number, height: number) => void;
     setPanMode: (isPanMode: boolean) => void;
     toggleGrid: () => void;
     /** Centre de la zone visible, en coordonnées de l'écran. */
@@ -80,6 +82,18 @@ export const useViewport = create<ViewportState>()((set, get) => ({
         set({
             panX: fits ? viewportWidth / 2 - (x + width / 2) * zoom : FIT_PADDING - x * zoom,
             panY: FIT_PADDING - y * zoom,
+        });
+    },
+
+    focusArea: (x, y, width, height) => {
+        const { viewportWidth, viewportHeight } = get();
+        const zoom = clampZoom(
+            Math.min(1, (viewportWidth - FIT_PADDING * 2) / width, (viewportHeight - FIT_PADDING * 2) / height),
+        );
+        set({
+            zoom,
+            panX: viewportWidth / 2 - (x + width / 2) * zoom,
+            panY: viewportHeight / 2 - (y + height / 2) * zoom,
         });
     },
 

@@ -40,6 +40,7 @@ L'imbrication est déduite de la disposition : un élément placé entièrement 
 - **Ajouter un élément** : glisse-le depuis la palette sur un écran, ou clique dessus.
 - **Modifier un élément** : sélectionne-le pour l'éditer dans l'inspecteur, ou double-clique pour changer son texte directement. L'inspecteur donne aussi la syntaxe attendue pour chaque élément (par exemple `|` pour séparer les colonnes d'un tableau).
 - **Gérer les écrans** : les écrans sont rangés par lignes de quatre, dans l'ordre du workspace. L'emplacement « Nouvel écran », après le dernier, en ajoute un. Chaque écran peut être déplacé (y compris vers une autre ligne), dupliqué, exporté ou supprimé depuis son en-tête. « Ajuster » cadre la ligne la plus large.
+- **Aller à un écran** : le bouton « Écrans » de la barre d'outils (ou `Ctrl + K`) liste les écrans du workspace. Tape une partie du nom pour filtrer, sans te soucier des majuscules ni des accents, puis choisis un écran à la souris ou avec `↑` `↓` et `Entrée` : il devient l'écran actif et la vue le cadre.
 - **Gérer les workspaces** : le menu en haut à gauche permet d'en créer, d'en ouvrir, de les renommer ou de les supprimer.
 
 ### Raccourcis clavier
@@ -49,6 +50,7 @@ L'imbrication est déduite de la disposition : un élément placé entièrement 
 | `Ctrl + Z` / `Ctrl + Maj + Z` | Annuler / rétablir          |
 | `Ctrl + C` / `Ctrl + V`    | Copier / coller                |
 | `Ctrl + D`                 | Dupliquer                      |
+| `Ctrl + K`                 | Aller à un écran (recherche par nom) |
 | `Ctrl + A`                 | Tout sélectionner              |
 | `Suppr`                    | Supprimer                      |
 | `Flèches` (`+ Maj`)        | Déplacer finement (par pas de grille) |

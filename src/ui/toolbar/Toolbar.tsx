@@ -2,6 +2,7 @@ import { selectActiveBoard, useBoardStore } from '../../application/boardStore';
 import { FRAME_PRESET_IDS, FRAME_PRESETS, type FramePresetId } from '../../domain/board/Frame';
 import { fitAllBoards } from '../canvas/viewportActions';
 import { useViewport } from '../canvas/viewportStore';
+import { BoardNavigator } from './BoardNavigator';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
 const ZOOM_STEP = 1.25;
@@ -32,6 +33,8 @@ export function Toolbar() {
             <span className="toolbar__brand">Wirecrafter</span>
 
             <WorkspaceSwitcher />
+
+            <BoardNavigator />
 
             <div className="toolbar__group" title={`Format de « ${activeBoard.name} »`}>
                 {FRAME_PRESET_IDS.map((id) => (

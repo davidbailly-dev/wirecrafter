@@ -380,6 +380,7 @@ const SHORTCUTS: [string, string][] = [
     ['Ctrl + A', 'Tout sélectionner dans l’écran actif'],
     ['Double-clic', 'Modifier le texte'],
     ['Double-clic sur un nom', 'Renommer l’écran'],
+    ['Ctrl + K', 'Aller à un écran'],
     ['Glisser la poignée', 'Réordonner les écrans'],
     ['Glisser la barre sous un écran', 'Allonger la page (défilement)'],
     ['Suppr', 'Supprimer'],

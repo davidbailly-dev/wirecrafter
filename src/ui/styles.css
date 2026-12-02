@@ -135,6 +135,138 @@ kbd {
     font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Navigation rapide entre les écrans ---------- */
+
+.board-navigator {
+    position: relative;
+}
+
+.board-navigator__trigger {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.board-navigator__count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--c-surface-hover);
+    color: var(--c-muted);
+    font-size: 11px;
+    line-height: 18px;
+    font-variant-numeric: tabular-nums;
+}
+
+.board-navigator__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 340px;
+    padding: 6px;
+    border: 1px solid var(--c-border);
+    border-radius: 8px;
+    background: var(--c-panel);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.board-navigator__search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--c-border);
+    border-radius: 6px;
+    background: var(--c-surface);
+    color: var(--c-muted);
+}
+
+.board-navigator__search:focus-within {
+    border-color: var(--c-accent);
+}
+
+.board-navigator__input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--c-text);
+    font: inherit;
+    font-size: 13px;
+}
+
+.board-navigator__list {
+    max-height: 60vh;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.board-navigator__option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.board-navigator__option.is-highlighted {
+    background: var(--c-surface-hover);
+}
+
+.board-navigator__check {
+    flex: none;
+    visibility: hidden;
+    color: var(--c-accent);
+}
+
+.board-navigator__option.is-active .board-navigator__check {
+    visibility: visible;
+}
+
+.board-navigator__option.is-active .board-navigator__name {
+    font-weight: 600;
+}
+
+.board-navigator__index {
+    flex: none;
+    min-width: 20px;
+    color: var(--c-muted);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.board-navigator__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.board-navigator__format {
+    flex: none;
+    color: var(--c-muted);
+    font-size: 12px;
+}
+
+.board-navigator__empty {
+    padding: 8px;
+    color: var(--c-muted);
+    font-size: 13px;
+}
+
 /* ---------- Workspace switcher ---------- */
 
 .workspace-switcher {

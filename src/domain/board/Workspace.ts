@@ -1,4 +1,5 @@
 import { generateId } from '../shared/id';
+import { matchesQuery } from '../shared/textSearch';
 import { uniqueName } from '../shared/uniqueName';
 import { createBoard, type Board } from './Board';
 import type { FramePresetId } from './Frame';
@@ -27,6 +28,11 @@ export function renameWorkspace(workspace: Workspace, name: string): Workspace {
 
 export function findBoard(workspace: Workspace, boardId: string): Board | undefined {
     return workspace.boards.find((board) => board.id === boardId);
+}
+
+/** Boards dont le nom correspond à la recherche, dans l'ordre d'affichage. */
+export function searchBoards(workspace: Workspace, query: string): Board[] {
+    return workspace.boards.filter((board) => matchesQuery(board.name, query));
 }
 
 export function findBoardOfElement(workspace: Workspace, elementId: string | null): Board | undefined {
