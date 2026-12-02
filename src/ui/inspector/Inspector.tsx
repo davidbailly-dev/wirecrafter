@@ -1,5 +1,5 @@
 import { ArrowLeftRight, ArrowUpDown, Pin, TextAlignCenter, TextAlignEnd, TextAlignStart } from 'lucide-react';
-import { useEffect, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { selectSelectedElement, selectSelectedElements, useBoardStore } from '../../application/boardStore';
 import { ELEMENT_CATALOG, hasLabel, propertiesOf, sharedProperties } from '../../domain/element/elementCatalog';
@@ -342,25 +342,23 @@ interface NumberFieldProps {
 }
 
 function NumberField({ label, value, onChange, onFocus, onBlur }: NumberFieldProps) {
+    // Brouillon de saisie, utilisé seulement pendant le focus : hors focus, le champ suit la valeur.
     const [draft, setDraft] = useState(String(value));
     const [isFocused, setIsFocused] = useState(false);
-
-    useEffect(() => {
-        if (!isFocused) setDraft(String(value));
-    }, [value, isFocused]);
 
     return (
         <label className="field">
             <span className="field__label">{label}</span>
             <input
                 type="number"
-                value={draft}
+                value={isFocused ? draft : String(value)}
                 onChange={(event) => {
                     setDraft(event.target.value);
                     const parsed = Number(event.target.value);
                     if (event.target.value.trim() !== '' && Number.isFinite(parsed)) onChange(parsed);
                 }}
                 onFocus={() => {
+                    setDraft(String(value));
                     setIsFocused(true);
                     onFocus();
                 }}
