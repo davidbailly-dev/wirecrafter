@@ -118,6 +118,10 @@ export function slotAt(layout: BoardLayout, stageX: number, stageY: number): Boa
  * Où irait un board déplacé dont le centre horizontal est en `centerX` et le haut en `top` :
  * dans la ligne dont le haut est le plus proche, après les autres boards des lignes précédentes
  * et ceux de cette ligne dont le milieu est à sa gauche.
+ *
+ * La fin d'une ligne et le début de la suivante sont le même point d'insertion : le repère est
+ * dessiné du côté où le board atterrira, avant le board suivant s'il ouvre une ligne, après le
+ * précédent sinon.
  */
 export function insertionAt(layout: BoardLayout, boardId: string, centerX: number, top: number): Insertion {
     let targetRow = 0;
@@ -125,18 +129,19 @@ export function insertionAt(layout: BoardLayout, boardId: string, centerX: numbe
         if (Math.abs(row.y - top) < Math.abs(layout.rows[targetRow].y - top)) targetRow = index;
     });
 
+    // Les autres boards sont dans l'ordre : ceux qui le précèdent en forment le début.
     const others = layout.slots.filter((slot) => slot.board.id !== boardId);
-    const before = others.filter(
+    const index = others.filter(
         (slot) => slot.row < targetRow || (slot.row === targetRow && slot.x + slot.width / 2 < centerX),
-    );
-    const rowOthers = others.filter((slot) => slot.row === targetRow);
-    const following = rowOthers.find((slot) => !before.includes(slot));
-    const last = rowOthers[rowOthers.length - 1];
+    ).length;
+    const previous = others[index - 1];
+    const next = others[index];
+    const startsRow = index % BOARDS_PER_ROW === 0;
 
-    let markerX = -BOARD_GAP / 2;
-    if (following) markerX = following.x - BOARD_GAP / 2;
-    else if (last) markerX = last.x + last.width + BOARD_GAP / 2;
+    const markerIn = (row: number, x: number): InsertionMarker => ({ x, y: layout.rows[row].y, height: layout.rows[row].height });
+    let marker = markerIn(targetRow, -BOARD_GAP / 2);
+    if (next && (startsRow || !previous)) marker = markerIn(next.row, next.x - BOARD_GAP / 2);
+    else if (previous) marker = markerIn(previous.row, previous.x + previous.width + BOARD_GAP / 2);
 
-    const { y, height } = layout.rows[targetRow];
-    return { index: before.length, marker: { x: markerX, y, height } };
+    return { index, marker };
 }
