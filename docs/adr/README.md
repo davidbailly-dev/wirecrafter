@@ -2,6 +2,8 @@
 
 Ce dossier consigne les décisions qui engagent Wirecrafter : ce qui a été décidé, dans quel contexte, et quelles options ont été écartées. Un ADR (*Architecture Decision Record*) permet de comprendre plus tard pourquoi le projet est construit ainsi, et d'éviter de rouvrir une question déjà tranchée sans élément nouveau.
 
+Pour l'état actuel du code (organisation, modèle, flux de données), voir [`architecture.md`](../architecture.md).
+
 ## Quand écrire un ADR
 
 - Un choix **difficile à défaire** : stockage, format d'export, stack, architecture, dépendance structurante.
