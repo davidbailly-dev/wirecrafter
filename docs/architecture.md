@@ -52,6 +52,7 @@ L'API n'existe qu'avec `npm run dev`. Le front produit par `npm run build` ne pe
 | `src/compositionRoot.ts` | Branche les ports sur leurs implémentations |
 | `server/` | API du serveur de dev et stockage sur disque |
 | `templates/` | Modèles de démonstration, versionnés |
+| `CLAUDE.md` | Consignes pour Claude Code : règles du projet et renvois vers cette documentation |
 | `.claude/skills/` | Skills Claude Code du projet (mise à jour de la stack, de la documentation) |
 | `.github/workflows/` | Intégration continue |
 
