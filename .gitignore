@@ -39,6 +39,3 @@ Thumbs.db
 # ---------- Claude Code ----------
 # Réglages personnels ; .claude/settings.json reste partageable.
 .claude/settings.local.json
-
-# ---------- Documentation local ----------
-/docs/
