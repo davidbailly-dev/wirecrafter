@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useBoardStore } from '../../application/boardStore';
 import { FRAME_PRESETS } from '../../domain/board/Frame';
 import { searchBoards } from '../../domain/board/Workspace';
+import { isEditableTarget, isModalOpen } from '../../../shared/ui/dom';
 import { focusBoard } from '../canvas/viewportActions';
 
 const LIST_ID = 'board-navigator-list';
@@ -31,9 +32,12 @@ export function BoardNavigator() {
     };
 
     // Ctrl+K (Cmd+K sur macOS) ouvre la liste, ou y ramène le focus si elle est déjà ouverte.
+    // Pendant une saisie ou derrière une fenêtre modale, il est ignoré : il volerait le focus.
     useEffect(() => {
         const handleKeyDown = (event: globalThis.KeyboardEvent) => {
             if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+            const isOwnInput = event.target === inputRef.current;
+            if (!isOwnInput && (isEditableTarget(event.target) || isModalOpen())) return;
             event.preventDefault();
             if (isOpen) inputRef.current?.focus();
             else open();

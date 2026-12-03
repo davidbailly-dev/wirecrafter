@@ -8,6 +8,11 @@ export function isEditableTarget(target: EventTarget | null): boolean {
     );
 }
 
+/** Une fenêtre modale (comme celle de l'export) est ouverte : les raccourcis globaux n'agissent pas derrière elle. */
+export function isModalOpen(): boolean {
+    return document.querySelector('[aria-modal="true"]') !== null;
+}
+
 /** Retire le focus du champ actif pour que sa modification en cours soit validée avant une autre interaction. */
 export function blurActiveElement(): void {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
