@@ -102,7 +102,7 @@ Les dépendances entre contextes et entre couches sont vérifiées par ESLint (`
 - **`Workspace`** (racine d'agrégat) : un nom et une liste ordonnée d'écrans, jamais vide.
 - **`Board`** (un écran) : un nom, un format (`frameId`), une liste d'éléments dont l'ordre est l'ordre d'empilement, et une hauteur de page optionnelle pour les pages défilantes.
 - **`Frame`** : les formats Desktop (1440 × 1024), Tablette (768 × 1024) et Mobile (375 × 812).
-- **`WireframeElement`** : un type, une position et une taille relatives à l'écran, un contenu (`label`), une fonction optionnelle pour l'IA (`purpose`) et des propriétés de présentation.
+- **`WireframeElement`** : un type, une position et une taille relatives à l'écran, un contenu (`label`), une fonction optionnelle pour l'IA (`purpose`), des propriétés de présentation et, pour un accordéon replié, sa hauteur dépliée (`expandedHeight`).
 - **`elementCatalog.ts`** : la définition de chaque type (nom, taille et contenu par défaut, propriétés modifiables, aide affichée dans l'inspecteur).
 - **`elementProperties.ts`** : les propriétés de présentation (alignement, couleur, état, défilement…), leurs valeurs et leur valeur par défaut.
 - **`geometry.ts`** : grille de 8 px, taille minimale, magnétisme.
@@ -147,7 +147,7 @@ Les enregistrements passent l'un après l'autre : un état ancien n'écrase jama
 
 ## Données sur disque
 
-- **`workspaces/<id>.json`** : un fichier par workspace. Une enveloppe `format: "wirecrafter/workspace"` et `version` (actuellement 2), puis `id`, `name`, `createdAt`, `updatedAt` et `boards`. Le sérialiseur (`src/workspaces/infrastructure/workspaceSerializer.ts`) valide le contenu au chargement et applique les **migrations** d'une version à la suivante ; les types d'élément inconnus sont ignorés. Les workspaces supprimés vont dans `workspaces/.trash/`.
+- **`workspaces/<id>.json`** : un fichier par workspace. Une enveloppe `format: "wirecrafter/workspace"` et `version` (actuellement 3), puis `id`, `name`, `createdAt`, `updatedAt` et `boards`. Le sérialiseur (`src/workspaces/infrastructure/workspaceSerializer.ts`) valide le contenu au chargement et applique les **migrations** d'une version à la suivante ; les types d'élément inconnus sont ignorés. Les workspaces supprimés vont dans `workspaces/.trash/`.
 - **`templates/<id>.json`** : même format, en lecture seule.
 - **`exports/*.md`** : les exports, avec un en-tête YAML `format: wirecrafter/wireframe-export` et `version`.
 - Les dossiers peuvent être changés avec les variables d'environnement `WIRECRAFTER_WORKSPACES_DIR` et `WIRECRAFTER_EXPORTS_DIR`.
