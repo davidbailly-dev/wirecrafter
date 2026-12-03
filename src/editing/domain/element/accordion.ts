@@ -16,12 +16,26 @@ export function isAccordionOpen(element: WireframeElement): boolean {
 }
 
 /**
- * Ajuste la hauteur d'un accordéon modifié : replié, elle est celle de l'en-tête (un redimensionnement
- * n'y change rien) ; rouvert, il reprend sa hauteur par défaut. Les autres éléments sont inchangés.
+ * Ajuste la hauteur d'un accordéon modifié. Replié, il se réduit à son en-tête et retient sa hauteur
+ * dépliée ; un redimensionnement vertical n'y change rien, pas même sa position (sinon tirer le bord
+ * haut le déplacerait). Rouvert, il reprend sa hauteur dépliée, ou sa hauteur par défaut quand elle
+ * est inconnue. Les autres éléments sont inchangés.
  */
 export function fitAccordionHeight(previous: WireframeElement, next: WireframeElement): WireframeElement {
     if (next.type !== 'accordion') return next;
-    if (!isAccordionOpen(next)) return { ...next, height: ACCORDION_HEADER_HEIGHT };
-    if (!isAccordionOpen(previous)) return { ...next, height: ELEMENT_CATALOG.accordion.defaultSize.height };
-    return next;
+    const { expandedHeight, ...rest } = next;
+
+    if (isAccordionOpen(next)) {
+        if (isAccordionOpen(previous)) return rest;
+        return { ...rest, height: expandedHeight ?? ELEMENT_CATALOG.accordion.defaultSize.height };
+    }
+    if (isAccordionOpen(previous)) return { ...rest, height: ACCORDION_HEADER_HEIGHT, expandedHeight: next.height };
+
+    const isResizedVertically = next.height !== previous.height;
+    return {
+        ...rest,
+        ...(isResizedVertically && { y: previous.y }),
+        height: ACCORDION_HEADER_HEIGHT,
+        ...(expandedHeight !== undefined && { expandedHeight }),
+    };
 }

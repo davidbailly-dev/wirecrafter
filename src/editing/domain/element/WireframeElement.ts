@@ -44,6 +44,11 @@ export interface WireframeElement extends Bounds, ElementProperties {
      * Invisible sur la maquette, transmise dans l'export pour l'IA. Absente quand elle est vide.
      */
     purpose?: string;
+    /**
+     * Hauteur d'un accordéon replié quand il était déplié, pour la lui rendre à l'ouverture
+     * (cf. `accordion`). Absente des autres éléments et d'un accordéon déplié.
+     */
+    expandedHeight?: number;
 }
 
 export type ElementPatch = Partial<

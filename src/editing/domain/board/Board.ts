@@ -78,6 +78,7 @@ function isSameElement(a: WireframeElement, b: WireframeElement): boolean {
         a.height === b.height &&
         a.label === b.label &&
         a.purpose === b.purpose &&
+        a.expandedHeight === b.expandedHeight &&
         ELEMENT_PROPERTY_NAMES.every((name) => a[name] === b[name])
     );
 }

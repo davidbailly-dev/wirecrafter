@@ -13,7 +13,7 @@ describe('workspaceSerializer', () => {
     it('round-trips a workspace', () => {
         const workspace = sampleWorkspace();
         const file = JSON.parse(JSON.stringify(serializeWorkspace(workspace)));
-        expect(file).toMatchObject({ format: 'wirecrafter/workspace', version: 2, id: 'ws', name: 'Back-office' });
+        expect(file).toMatchObject({ format: 'wirecrafter/workspace', version: 3, id: 'ws', name: 'Back-office' });
         expect(deserializeWorkspace(file)).toEqual(workspace);
     });
 
@@ -122,6 +122,33 @@ describe('workspaceSerializer', () => {
         expect(migratedButton).not.toHaveProperty('color');
         expect(title).toMatchObject({ color: 'lightGray' });
         expect(title).not.toHaveProperty('textColor');
+    });
+
+    it('migrates a version 2 file unchanged: the accordion, its state and its open height appear in version 3', () => {
+        const file = serializeWorkspace(sampleWorkspace());
+        const legacy = { ...file, version: 2 };
+        expect(deserializeWorkspace(legacy)).toEqual(sampleWorkspace());
+    });
+
+    it('round-trips a closed accordion and the height it had when open', () => {
+        const workspace = sampleWorkspace();
+        const accordion = {
+            ...createElement('accordion', { x: 24, y: 24 }, 375, 'acc'),
+            height: 48,
+            expanded: 'closed' as const,
+            expandedHeight: 320,
+        };
+        const withAccordion = replaceBoard(workspace, addElement(workspace.boards[0], accordion));
+        const file = JSON.parse(JSON.stringify(serializeWorkspace(withAccordion)));
+        expect(file.boards[0].elements[1]).toMatchObject({ expanded: 'closed', expandedHeight: 320 });
+        expect(deserializeWorkspace(file)).toEqual(withAccordion);
+        expect(serializeWorkspace(workspace).boards[0].elements[0]).not.toHaveProperty('expandedHeight');
+    });
+
+    it('rejects an invalid open height', () => {
+        const file = serializeWorkspace(sampleWorkspace());
+        const broken = { ...file, boards: [{ ...file.boards[0], elements: [{ ...file.boards[0].elements[0], expandedHeight: 0 }] }] };
+        expect(() => deserializeWorkspace(broken)).toThrow(/expandedHeight/);
     });
 
     it('round-trips the page height and omits it for a non-scrolling page', () => {

@@ -38,6 +38,7 @@ describe('renderWireframeExport', () => {
         const { fileName, content } = renderWireframeExport(workspace);
         expect(fileName).toBe('demo-back-office.md');
         expect(content).toContain('format: wirecrafter/wireframe-export');
+        expect(content).toContain('version: 2');
         expect(content).toContain('workspace: "Démo — Back-office"');
         expect(content).toContain('screens: 2');
         expect(content).toContain('## Écran 1 — Connexion (Mobile, 375 × 812)');
