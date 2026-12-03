@@ -155,3 +155,4 @@ npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 - Les dépendances se mettent à jour avec le skill `stack-update`.
+- La documentation (vision, architecture, ADR, README, CHANGELOG) se vérifie et se met à jour avec le skill `docs-update`.
