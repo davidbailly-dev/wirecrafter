@@ -16,6 +16,10 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 - Les écrans sont rangés **par lignes de quatre** au lieu d'une seule ligne : avec beaucoup d'écrans, il n'est plus nécessaire de défiler loin vers la droite. Un écran peut être glissé vers une autre ligne, et « Ajuster » cadre la ligne la plus large.
 
+### Corrigé
+
+- **Raccourcis clavier derrière la fenêtre d'export** : quand elle est ouverte, `Suppr`, `Ctrl + Z`, les flèches ou `Espace` n'agissent plus sur le canevas resté derrière (ils pouvaient effacer ou déplacer des éléments sans qu'on le voie).
+
 ## [0.1.0] - 2026-12-02
 
 Première version publique.
