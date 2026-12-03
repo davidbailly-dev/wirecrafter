@@ -6,6 +6,8 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 ## [Non publié]
 
+## [0.2.0] - 2026-12-03
+
 ### Ajouté
 
 - Élément **Accordéon** : une section repliable avec un en-tête (titre, valeur optionnelle alignée à droite, chevron) et un état déplié ou replié, modifiable dans l'inspecteur. Les éléments posés dans une section dépliée forment son contenu ; repliée, elle se réduit à son en-tête, puis retrouve sa hauteur à l'ouverture.
@@ -24,5 +26,6 @@ Le format s'inspire de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) 
 
 Première version publique.
 
-[Non publié]: https://github.com/davidbailly-dev/wirecrafter/compare/v0.1.0...HEAD
+[Non publié]: https://github.com/davidbailly-dev/wirecrafter/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/davidbailly-dev/wirecrafter/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/davidbailly-dev/wirecrafter/releases/tag/v0.1.0
