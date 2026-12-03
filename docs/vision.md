@@ -60,7 +60,7 @@ Ils servent à arbitrer entre deux solutions.
 
 ## Questions ouvertes
 
-Ces sujets ne sont pas tranchés. Une décision prise sur l'un d'eux fait l'objet d'un ADR dans `docs/adr/`.
+Ces sujets ne sont pas tranchés. Une décision prise sur l'un d'eux fait l'objet d'un ADR dans [`docs/adr/`](adr/README.md).
 
 - Faut-il proposer d'autres formats d'export (JSON structuré, par exemple) en plus du Markdown ?
 - Wirecrafter doit-il rester un outil à lancer en local, ou être un jour disponible en ligne ?
