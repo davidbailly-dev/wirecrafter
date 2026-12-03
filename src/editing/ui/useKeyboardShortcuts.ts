@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useBoardStore } from '../application/boardStore';
 import { GRID_SIZE } from '../domain/element/geometry';
-import { isEditableTarget } from '../../shared/ui/dom';
+import { isEditableTarget, isModalOpen } from '../../shared/ui/dom';
 
 const ARROW_DIRECTIONS: Record<string, [number, number]> = {
     ArrowUp: [0, -1],
@@ -13,7 +13,8 @@ const ARROW_DIRECTIONS: Record<string, [number, number]> = {
 export function useKeyboardShortcuts(): void {
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (isEditableTarget(event.target)) return;
+            // Pendant une saisie ou derrière une fenêtre modale, les raccourcis n'agissent pas sur le canevas.
+            if (isEditableTarget(event.target) || isModalOpen()) return;
 
             const store = useBoardStore.getState();
             const withModifier = event.ctrlKey || event.metaKey;

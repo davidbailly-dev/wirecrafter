@@ -5,7 +5,7 @@ import { findBoard } from '../../domain/board/Workspace';
 import { findElementsInside } from '../../domain/board/Board';
 import { isElementType } from '../../domain/element/elementCatalog';
 import type { Bounds } from '../../domain/element/WireframeElement';
-import { blurActiveElement, isEditableTarget, trackPointer } from '../../../shared/ui/dom';
+import { blurActiveElement, isEditableTarget, isModalOpen, trackPointer } from '../../../shared/ui/dom';
 import { BoardFrame, NewBoardPlaceholder } from './BoardFrame';
 import { useBoardDrag } from './boardDrag';
 import { layoutBoards, slotAt, type BoardLayout, type BoardSlot } from './boardLayout';
@@ -106,11 +106,11 @@ export function Canvas({ onExportBoard }: CanvasProps) {
         return () => viewport.removeEventListener('wheel', handleWheel);
     }, []);
 
-    // Espace maintenu = mode déplacement de la vue.
+    // Espace maintenu = mode déplacement de la vue (sauf pendant une saisie ou derrière une fenêtre modale).
     useEffect(() => {
         const { setPanMode } = useViewport.getState();
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.code !== 'Space' || isEditableTarget(event.target)) return;
+            if (event.code !== 'Space' || isEditableTarget(event.target) || isModalOpen()) return;
             event.preventDefault();
             if (!event.repeat) setPanMode(true);
         };
