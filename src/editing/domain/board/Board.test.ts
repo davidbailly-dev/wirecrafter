@@ -47,17 +47,34 @@ describe('Board', () => {
         expect(findElement(cleared, 'a')).not.toHaveProperty('purpose');
     });
 
-    it('reduces a closed accordion to its header, whatever its resizing, and restores its height when reopened', () => {
+    it('reduces a closed accordion to its header, whatever its resizing, and gives it back its height when reopened', () => {
         const board = addElement(createBoard('board', 'Écran 1'), createElement('accordion', { x: 200, y: 200 }, 375, 'a'));
         expect(findElement(board, 'a')!.height).toBe(200);
 
         const closed = updateElement(updateElement(board, 'a', { height: 320 }), 'a', { expanded: 'closed' });
-        expect(findElement(closed, 'a')!.height).toBe(48);
+        expect(findElement(closed, 'a')).toMatchObject({ height: 48, expandedHeight: 320 });
         expect(updateElement(closed, 'a', { height: 160 })).toBe(closed);
 
         const reopened = updateElement(closed, 'a', { expanded: 'open' });
+        expect(findElement(reopened, 'a')!.height).toBe(320);
+        expect(findElement(reopened, 'a')).not.toHaveProperty('expandedHeight');
+        expect(findElement(updateElement(reopened, 'a', { height: 400 }), 'a')!.height).toBe(400);
+    });
+
+    it('keeps a closed accordion in place when its top edge is dragged, but lets it be moved', () => {
+        const board = addElement(createBoard('board', 'Écran 1'), createElement('accordion', { x: 200, y: 200 }, 375, 'a'));
+        const closed = updateElement(board, 'a', { expanded: 'closed' });
+        const { y } = findElement(closed, 'a')!;
+
+        // Poignée du haut tirée de 100 px vers le haut : le bord haut monte, le bord bas reste.
+        expect(updateElement(closed, 'a', { y: y - 100, height: 148 })).toBe(closed);
+        expect(findElement(updateElement(closed, 'a', { y: y + 40 }), 'a')!.y).toBe(y + 40);
+    });
+
+    it('reopens at its default height a closed accordion whose open height is unknown', () => {
+        const accordion = { ...createElement('accordion', { x: 200, y: 200 }, 375, 'a'), height: 48, expanded: 'closed' as const };
+        const reopened = updateElement(addElement(createBoard('board', 'Écran 1'), accordion), 'a', { expanded: 'open' });
         expect(findElement(reopened, 'a')!.height).toBe(200);
-        expect(findElement(updateElement(reopened, 'a', { height: 320 }), 'a')!.height).toBe(320);
     });
 
     it('removes elements', () => {

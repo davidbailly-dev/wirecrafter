@@ -16,7 +16,7 @@ import type { WireframeElement } from '../../editing/domain/element/WireframeEle
 export const WORKSPACE_FORMAT = 'wirecrafter/workspace';
 /** Formats précédents, encore lus et réécrits au format actuel (l'application s'appelait « UI Mocker »). */
 const LEGACY_WORKSPACE_FORMATS: readonly unknown[] = ['ui-mocker/workspace'];
-export const WORKSPACE_FORMAT_VERSION = 2;
+export const WORKSPACE_FORMAT_VERSION = 3;
 
 export interface WorkspaceFile {
     format: typeof WORKSPACE_FORMAT;
@@ -53,6 +53,10 @@ const MIGRATIONS: Record<number, (document: Record<string, unknown>) => Record<s
     // 1 → 2 : `textColor` devient `color`, la couleur s'appliquant aussi à des éléments sans texte (switch).
     1: (document) =>
         mapElements(document, ({ textColor, ...element }) => (textColor === undefined ? element : { ...element, color: textColor })),
+    // 2 → 3 : ajout du type `accordion`, de sa propriété `expanded` et de sa hauteur dépliée `expandedHeight` ;
+    // les fichiers existants restent valides.
+    // La version change pour qu'une version plus ancienne refuse le fichier au lieu d'ignorer ses accordéons.
+    2: (document) => document,
 };
 
 export function serializeWorkspace(workspace: Workspace): WorkspaceFile {
@@ -67,8 +71,19 @@ export function serializeWorkspace(workspace: Workspace): WorkspaceFile {
             frameId: board.frameId,
             ...(board.pageHeight !== undefined && { pageHeight: board.pageHeight }),
             elements: board.elements.map((element) => {
-                const { id, type, x, y, width, height, label, purpose } = element;
-                return { id, type, x, y, width, height, label, ...(purpose && { purpose }), ...writeProperties(element) };
+                const { id, type, x, y, width, height, label, purpose, expandedHeight } = element;
+                return {
+                    id,
+                    type,
+                    x,
+                    y,
+                    width,
+                    height,
+                    label,
+                    ...(purpose && { purpose }),
+                    ...writeProperties(element),
+                    ...(expandedHeight !== undefined && { expandedHeight }),
+                };
             }),
         })),
     };
@@ -112,6 +127,7 @@ function readElement(value: unknown, where: string): WireframeElement | null {
         label: readString(value, 'label', where),
         ...readPurpose(value, where),
         ...readProperties(value, where),
+        ...readExpandedHeight(value, where),
     };
 }
 
@@ -120,6 +136,14 @@ function readPurpose(record: Record<string, unknown>, where: string): Pick<Wiref
     if (record.purpose === undefined) return {};
     const purpose = readString(record, 'purpose', where);
     return purpose.trim() ? { purpose } : {};
+}
+
+/** Hauteur dépliée d'un accordéon replié : absente dans les autres cas. */
+function readExpandedHeight(record: Record<string, unknown>, where: string): Pick<WireframeElement, 'expandedHeight'> {
+    if (record.expandedHeight === undefined) return {};
+    const expandedHeight = readNumber(record, 'expandedHeight', where);
+    if (expandedHeight <= 0) fail(`${where}.expandedHeight doit être positif`);
+    return { expandedHeight };
 }
 
 /** Propriétés de présentation : écrites seulement quand elles sont définies. */

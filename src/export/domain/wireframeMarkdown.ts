@@ -22,7 +22,7 @@ import { slugify } from './slugify';
  */
 
 export const EXPORT_FORMAT = 'wirecrafter/wireframe-export';
-export const EXPORT_FORMAT_VERSION = 1;
+export const EXPORT_FORMAT_VERSION = 2;
 
 export interface ExportFile {
     fileName: string;
