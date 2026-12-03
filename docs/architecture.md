@@ -14,11 +14,14 @@ Wirecrafter est une application React d'une seule page. Le serveur de dev Vite l
 ```mermaid
 flowchart LR
     subgraph Navigateur
-        UI[ui : composants React] --> APP[application : stores et cas d'usage]
-        APP --> DOM[domain : modèle métier]
-        APP --> INFRA[infrastructure : dépôts HTTP]
+        APP[app : coquille] --> ED[editing : édition]
+        APP --> EX[export]
+        APP --> WS[workspaces]
+        EX --> ED
+        WS --> ED
     end
-    INFRA -- "/api (JSON)" --> API
+    EX -- "/api/exports" --> API
+    WS -- "/api/workspaces, /api/templates" --> API
     subgraph "Serveur de dev Vite"
         API[server/workspaceApiPlugin.ts]
     end
@@ -33,27 +36,45 @@ L'API n'existe qu'avec `npm run dev`. Le front produit par `npm run build` ne pe
 
 | Dossier | Contenu |
 |---------|---------|
-| `src/domain/board/` | Workspace, écran (`Board`), formats d'écran (`Frame`), arbre de lecture |
-| `src/domain/element/` | Élément de wireframe, catalogue des types, propriétés, géométrie, formats de date et de libellé |
-| `src/domain/shared/` | Utilitaires métier : identifiants, slug, recherche sans accents, noms uniques |
-| `src/application/` | Stores de l'éditeur (`boardStore`, `workspaceSession`), ports (`workspaceRepository`, `export/exportWriter`) |
-| `src/application/export/` | Génération de l'export Markdown (`wireframeMarkdown.ts`) |
-| `src/infrastructure/` | Implémentations HTTP des ports, sérialiseur des workspaces et migrations |
-| `src/ui/canvas/` | Canevas : disposition des écrans, glisser-déposer, vue (zoom, déplacement) |
-| `src/ui/elements/` | Rendu des éléments de wireframe |
-| `src/ui/inspector/` | Inspecteur : contenu, fonction et propriétés de l'élément sélectionné |
-| `src/ui/palette/` | Palette des éléments à poser |
-| `src/ui/toolbar/` | Barre d'outils, menu des workspaces, navigation entre écrans |
-| `src/ui/export/` | Fenêtre d'aperçu de l'export |
-| `src/ui/icons/`, `src/ui/shared/` | Bibliothèque d'icônes Lucide, raccourcis clavier, utilitaires DOM |
+| `src/app/` | Coquille : `App`, barre d'outils, actions d'export branchées dans les autres contextes (`exportActions.ts`), styles |
+| `src/editing/domain/board/` | Workspace, écran (`Board`), formats d'écran (`Frame`) |
+| `src/editing/domain/element/` | Élément de wireframe, catalogue des types, propriétés, géométrie, formats de date et de libellé |
+| `src/editing/application/` | `boardStore` : workspace ouvert, écran actif, sélection, presse-papiers, historique |
+| `src/editing/ui/` | Canevas (`canvas/`), rendu des éléments (`elements/`), inspecteur, palette, navigation entre écrans (`navigator/`), icônes Lucide, raccourcis clavier |
+| `src/export/domain/` | Arbre de lecture, génération du Markdown (`wireframeMarkdown.ts`), nom de fichier |
+| `src/export/application/` | Port `ExportWriter` |
+| `src/export/infrastructure/` | Écriture des exports en HTTP |
+| `src/export/ui/` | Fenêtre d'aperçu de l'export |
+| `src/workspaces/application/` | `workspaceSession` (liste, ouverture, création, enregistrement), port `WorkspaceRepository` |
+| `src/workspaces/infrastructure/` | Dépôt HTTP, sérialiseur des workspaces et migrations |
+| `src/workspaces/ui/` | Menu des workspaces |
+| `src/shared/domain/`, `src/shared/ui/` | Noyau partagé : identifiants, recherche sans accents, noms uniques ; utilitaires DOM |
+| `src/compositionRoot.ts` | Branche les ports sur leurs implémentations |
 | `server/` | API du serveur de dev et stockage sur disque |
 | `templates/` | Modèles de démonstration, versionnés |
-| `.claude/skills/` | Skills Claude Code du projet (mise à jour de la stack) |
+| `.claude/skills/` | Skills Claude Code du projet (mise à jour de la stack, de la documentation) |
 | `.github/workflows/` | Intégration continue |
 
-## Couches
+## Contextes délimités et couches
 
-Le code de `src/` suit une architecture en couches ([ADR 0004](adr/0004-architecture-en-couches-ddd.md)) :
+Le code de `src/` est découpé d'abord par **contexte délimité**, puis par **couche** à l'intérieur de chaque contexte ([ADR 0006](adr/0006-decoupage-par-contextes-delimites.md), qui remplace l'[ADR 0004](adr/0004-architecture-en-couches-ddd.md)).
+
+### Contextes
+
+| Contexte | Rôle | Dépend de |
+|----------|------|-----------|
+| `editing` | Le wireframe tel que l'auteur le dessine : workspace, écrans, éléments, sélection, historique, canevas | `shared` |
+| `export` | La description du wireframe pour l'IA, avec son propre modèle (`ReadingNode`) et son vocabulaire (ligne, ligne de flottaison, légende) | `editing`, `shared` |
+| `workspaces` | La collection des workspaces et des modèles : liste, ouverture, création, suppression, enregistrement automatique | `editing`, `shared` |
+| `shared` | Noyau partagé, sans métier propre | rien |
+
+Le modèle `Workspace` appartient à l'édition : le contexte `workspaces` gère la collection et l'enregistrement, et passe par le store de l'édition pour ouvrir ou renommer un workspace.
+
+**`app/`** est la coquille : elle assemble les interfaces des contextes et branche entre eux les actions qui les traversent (exporter un écran depuis le canevas, exporter le workspace depuis le menu des workspaces). L'édition et les workspaces reçoivent ces actions en propriété, sans dépendre de l'export.
+
+### Couches
+
+Dans chaque contexte :
 
 ```mermaid
 flowchart TD
@@ -64,13 +85,16 @@ flowchart TD
     UI --> ROOT
 ```
 
-- **domain** ne dépend de rien d'autre (ni React, ni Zustand, ni API du navigateur) : fonctions pures sur des objets immuables.
+- **domain** ne dépend d'aucune autre couche ni d'aucun framework (ni React, ni Zustand, ni API du navigateur) : fonctions pures sur des objets immuables.
 - **application** utilise le domaine et déclare des **ports** (`WorkspaceRepository`, `ExportWriter`) sans savoir comment ils sont implémentés.
 - **infrastructure** implémente ces ports en HTTP.
+- **ui** contient les composants React ; c'est la seule couche qui utilise la racine de composition.
 - **`src/compositionRoot.ts`** relie les ports à leurs implémentations ; c'est le seul fichier qui importe l'infrastructure. L'interface y récupère la session de workspace et l'`exportWriter`.
-- **`server/`** est indépendant de `src/`.
+- **`server/`** est indépendant de `src/` ; ses fichiers suivent déjà les contextes (`workspaceStorage.ts`, `exportStorage.ts`).
 
-Aucun outil ne vérifie cette règle : elle se contrôle à la relecture.
+### Vérification
+
+Les dépendances entre contextes et entre couches sont vérifiées par ESLint (`boundaryRules` dans `eslint.config.js`, tables `CONTEXT_DEPENDENCIES` et `LAYER_DEPENDENCIES`) : `npm run lint` refuse un import qui sort des dépendances autorisées. La règle lit le chemin des imports relatifs : un import qui sort d'un contexte ou d'une couche contient le nom du dossier visé.
 
 ## Modèle du domaine
 
@@ -81,16 +105,16 @@ Aucun outil ne vérifie cette règle : elle se contrôle à la relecture.
 - **`elementCatalog.ts`** : la définition de chaque type (nom, taille et contenu par défaut, propriétés modifiables, aide affichée dans l'inspecteur).
 - **`elementProperties.ts`** : les propriétés de présentation (alignement, couleur, état, défilement…), leurs valeurs et leur valeur par défaut.
 - **`geometry.ts`** : grille de 8 px, taille minimale, magnétisme.
-- **`readingTree.ts`** : l'imbrication et l'ordre de lecture, calculés à partir des positions ([ADR 0003](adr/0003-imbrication-deduite-de-la-geometrie.md)).
+- **`export/domain/readingTree.ts`** : l'imbrication et l'ordre de lecture, calculés à partir des positions ([ADR 0003](adr/0003-imbrication-deduite-de-la-geometrie.md)) ; c'est le modèle du contexte d'export.
 
 ## État de l'éditeur
 
 L'état vit dans des stores Zustand :
 
-- **`application/boardStore.ts`** : le workspace ouvert, l'écran actif, la sélection, le presse-papiers et l'historique annuler/rétablir (100 états). Chaque action applique une fonction du domaine.
-- **`application/workspaceSession.ts`** : la liste des workspaces et des modèles, l'ouverture, la création, le renommage, la suppression et l'enregistrement.
-- **`ui/canvas/viewportStore.ts`** : zoom et position de la vue.
-- **`ui/export/exportDialogStore.ts`** : la fenêtre d'export.
+- **`editing/application/boardStore.ts`** : le workspace ouvert, l'écran actif, la sélection, le presse-papiers et l'historique annuler/rétablir (100 états). Chaque action applique une fonction du domaine.
+- **`workspaces/application/workspaceSession.ts`** : la liste des workspaces et des modèles, l'ouverture, la création, le renommage, la suppression et l'enregistrement.
+- **`editing/ui/canvas/viewportStore.ts`** : zoom et position de la vue.
+- **`export/ui/exportDialogStore.ts`** : la fenêtre d'export.
 
 ## Flux principaux
 
@@ -115,13 +139,14 @@ Les enregistrements passent l'un après l'autre : un état ancien n'écrase jama
 
 ### Export
 
-1. La fenêtre d'export appelle `renderWireframeExport(workspace, boardId?)`, qui produit le nom du fichier et son contenu Markdown ([ADR 0002](adr/0002-export-markdown-deterministe.md)).
-2. L'`exportWriter` (`infrastructure/httpExportWriter.ts`) l'envoie à `PUT /api/exports/:fichier.md`.
-3. Le serveur l'écrit dans `exports/` et renvoie son chemin, affiché avec l'aperçu.
+1. Le bouton d'export d'un écran (canevas) ou du workspace (menu des workspaces) déclenche une action de `app/exportActions.ts`, qui ouvre la fenêtre d'export.
+2. La fenêtre d'export appelle `renderWireframeExport(workspace, boardId?)`, qui produit le nom du fichier et son contenu Markdown ([ADR 0002](adr/0002-export-markdown-deterministe.md)).
+3. L'`exportWriter` (`export/infrastructure/httpExportWriter.ts`) l'envoie à `PUT /api/exports/:fichier.md`.
+4. Le serveur l'écrit dans `exports/` et renvoie son chemin, affiché avec l'aperçu.
 
 ## Données sur disque
 
-- **`workspaces/<id>.json`** : un fichier par workspace. Une enveloppe `format: "wirecrafter/workspace"` et `version` (actuellement 2), puis `id`, `name`, `createdAt`, `updatedAt` et `boards`. Le sérialiseur (`infrastructure/workspaceSerializer.ts`) valide le contenu au chargement et applique les **migrations** d'une version à la suivante ; les types d'élément inconnus sont ignorés. Les workspaces supprimés vont dans `workspaces/.trash/`.
+- **`workspaces/<id>.json`** : un fichier par workspace. Une enveloppe `format: "wirecrafter/workspace"` et `version` (actuellement 2), puis `id`, `name`, `createdAt`, `updatedAt` et `boards`. Le sérialiseur (`src/workspaces/infrastructure/workspaceSerializer.ts`) valide le contenu au chargement et applique les **migrations** d'une version à la suivante ; les types d'élément inconnus sont ignorés. Les workspaces supprimés vont dans `workspaces/.trash/`.
 - **`templates/<id>.json`** : même format, en lecture seule.
 - **`exports/*.md`** : les exports, avec un en-tête YAML `format: wirecrafter/wireframe-export` et `version`.
 - Les dossiers peuvent être changés avec les variables d'environnement `WIRECRAFTER_WORKSPACES_DIR` et `WIRECRAFTER_EXPORTS_DIR`.
@@ -133,17 +158,17 @@ Toute modification du modèle enregistré incrémente `WORKSPACE_FORMAT_VERSION`
 
 Les fichiers à modifier, d'après l'ajout de l'accordéon :
 
-1. `src/domain/element/WireframeElement.ts` : ajouter le type à `ElementType`.
-2. `src/domain/element/elementCatalog.ts` (et son test) : sa définition.
-3. `src/domain/element/elementProperties.ts` : seulement s'il a une nouvelle propriété de présentation.
-4. `src/domain/board/readingTree.ts` (et son test) : seulement s'il peut contenir d'autres éléments (`PARENT_TYPES`).
-5. `src/application/export/wireframeMarkdown.ts` (et son test) : sa description dans l'export et sa ligne dans `LEGEND`.
-6. `src/ui/elements/ElementView.tsx` et `src/ui/styles.css` : son rendu.
-7. `src/ui/palette/PaletteIcon.tsx` : son icône dans la palette.
-8. `src/ui/inspector/Inspector.tsx` : seulement s'il a des réglages particuliers.
+1. `src/editing/domain/element/WireframeElement.ts` : ajouter le type à `ElementType`.
+2. `src/editing/domain/element/elementCatalog.ts` (et son test) : sa définition.
+3. `src/editing/domain/element/elementProperties.ts` : seulement s'il a une nouvelle propriété de présentation.
+4. `src/export/domain/readingTree.ts` (et son test) : seulement s'il peut contenir d'autres éléments (`PARENT_TYPES`).
+5. `src/export/domain/wireframeMarkdown.ts` (et son test) : sa description dans l'export et sa ligne dans `LEGEND`.
+6. `src/editing/ui/elements/ElementView.tsx` et `src/app/styles.css` : son rendu.
+7. `src/editing/ui/palette/PaletteIcon.tsx` : son icône dans la palette.
+8. `src/editing/ui/inspector/Inspector.tsx` : seulement s'il a des réglages particuliers.
 9. `README.md` et la section « Non publié » de `CHANGELOG.md`.
 
-Une règle métier propre au type (comme la hauteur d'un accordéon replié) va dans un fichier dédié de `src/domain/element/`, avec ses tests.
+Une règle métier propre au type (comme la hauteur d'un accordéon replié) va dans un fichier dédié de `src/editing/domain/element/`, avec ses tests.
 
 ## Qualité
 

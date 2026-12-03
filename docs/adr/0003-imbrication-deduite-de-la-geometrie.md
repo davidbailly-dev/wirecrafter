@@ -9,7 +9,7 @@ L'export doit dire à l'IA quel élément est dans quelle carte ou quelle sectio
 
 ## Décision
 
-La structure d'un écran est calculée à partir de la position des éléments, dans `src/domain/board/readingTree.ts` :
+La structure d'un écran est calculée à partir de la position des éléments, dans `src/export/domain/readingTree.ts` :
 
 - un élément **entièrement contenu** dans un conteneur, une carte ou un accordéon devient l'enfant du **plus petit** d'entre eux qui le contient ;
 - des éléments frères qui se chevauchent verticalement sur au moins **la moitié de la hauteur du plus haut** forment une **ligne** ;

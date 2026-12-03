@@ -17,7 +17,7 @@ const SKIPPED_DIRECTORIES = new Set(['.git', ...RUNTIME_DIRECTORIES]);
 
 /**
  * Tous les fichiers et dossiers du dépôt, relatifs à la racine (les dossiers finissent par `/`).
- * Sert à reconnaître les chemins abrégés : `application/boardStore.ts` pour `src/application/boardStore.ts`.
+ * Sert à reconnaître les chemins abrégés : `application/boardStore.ts` pour `src/editing/application/boardStore.ts`.
  */
 function repositoryPaths() {
     const paths = [];

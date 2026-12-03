@@ -9,7 +9,7 @@ La raison d'être de Wirecrafter est l'export : une description de l'écran que 
 
 ## Décision
 
-- L'export est un fichier **Markdown en français**, généré par `src/application/export/wireframeMarkdown.ts`, pour un écran ou pour tout un workspace.
+- L'export est un fichier **Markdown en français**, généré par `src/export/domain/wireframeMarkdown.ts`, pour un écran ou pour tout un workspace.
 - Il commence par un en-tête YAML (`format: wirecrafter/wireframe-export`, `version`, workspace, écran, nombre d'écrans), puis un préambule qui explique les conventions de lecture (positions `x,y largeur×hauteur`, indentation, lignes, contenus entre « », fonction entre [ ]).
 - Chaque écran est décrit dans **l'ordre de lecture**, avec l'imbrication (voir [ADR 0003](0003-imbrication-deduite-de-la-geometrie.md)), les contenus réels, les positions et la fonction des éléments. Les propriétés à leur valeur par défaut sont omises pour garder l'export concis.
 - Une **légende** en fin de fichier explique uniquement les composants utilisés.
