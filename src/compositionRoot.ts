@@ -1,6 +1,6 @@
-import { createWorkspaceSession } from './application/workspaceSession';
-import { createHttpExportWriter } from './infrastructure/httpExportWriter';
-import { createHttpWorkspaceRepository } from './infrastructure/httpWorkspaceRepository';
+import { createWorkspaceSession } from './workspaces/application/workspaceSession';
+import { createHttpExportWriter } from './export/infrastructure/httpExportWriter';
+import { createHttpWorkspaceRepository } from './workspaces/infrastructure/httpWorkspaceRepository';
 
 /** Relie la couche application à ses implémentations d'infrastructure. */
 export const useWorkspaceSession = createWorkspaceSession(createHttpWorkspaceRepository());

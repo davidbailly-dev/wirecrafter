@@ -40,5 +40,6 @@ Un ADR accepté ne se réécrit pas. Pour changer une décision, on écrit un **
 | [0001](0001-stockage-local-en-fichiers-json.md)      | Stockage local en fichiers JSON, servi par le serveur Vite   | Accepté | 2026-12-02 |
 | [0002](0002-export-markdown-deterministe.md)         | Export Markdown déterministe, écrit dans `exports/`          | Accepté | 2026-12-02 |
 | [0003](0003-imbrication-deduite-de-la-geometrie.md)  | Imbrication et ordre de lecture déduits de la géométrie      | Accepté | 2026-12-02 |
-| [0004](0004-architecture-en-couches-ddd.md)          | Architecture en couches inspirée du DDD                      | Accepté | 2026-12-02 |
+| [0004](0004-architecture-en-couches-ddd.md)          | Architecture en couches inspirée du DDD                      | Remplacé par [0006](0006-decoupage-par-contextes-delimites.md) | 2026-12-02 |
 | [0005](0005-stack-react-zustand-vite.md)             | Stack front : React, Zustand et Vite, sans framework         | Accepté | 2026-12-02 |
+| [0006](0006-decoupage-par-contextes-delimites.md)    | Découpage par contextes délimités, puis par couches          | Proposé | 2026-12-03 |

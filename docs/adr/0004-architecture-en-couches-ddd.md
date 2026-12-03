@@ -1,6 +1,6 @@
 # 0004. Architecture en couches inspirée du DDD
 
-- **Statut** : Accepté
+- **Statut** : Remplacé par [0006](0006-decoupage-par-contextes-delimites.md)
 - **Date** : 2026-12-02
 
 ## Contexte

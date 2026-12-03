@@ -73,9 +73,9 @@ Concepts, usage, raccourcis clavier, prérequis, commandes, section « Exporter 
 ### `docs/architecture.md`
 
 - Arborescence : dossiers ajoutés, renommés ou supprimés.
-- Couches, stores, ports et `src/compositionRoot.ts`.
+- Contextes délimités et couches (et leurs tables dans `eslint.config.js`), stores, ports et `src/compositionRoot.ts`.
 - Flux (enregistrement automatique, export) et leurs valeurs (`AUTOSAVE_DELAY_MS`, limite de l'historique…).
-- Données sur disque : `WORKSPACE_FORMAT_VERSION` (`src/infrastructure/workspaceSerializer.ts`), `EXPORT_FORMAT_VERSION` (`src/application/export/wireframeMarkdown.ts`), variables d'environnement.
+- Données sur disque : `WORKSPACE_FORMAT_VERSION` (`src/workspaces/infrastructure/workspaceSerializer.ts`), `EXPORT_FORMAT_VERSION` (`src/export/domain/wireframeMarkdown.ts`), variables d'environnement.
 - Recette « Ajouter un type d'élément » : la confronter au dernier commit qui a ajouté un type.
 - Qualité : scripts npm et `.github/workflows/ci.yml`.
 

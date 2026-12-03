@@ -14,7 +14,7 @@ Wirecrafter fonctionne en local, sans compte ni cloud, et les données doivent a
 - Les écritures sont **atomiques** (fichier temporaire puis renommage) et **sérialisées par workspace**, pour qu'un enregistrement interrompu ou concurrent ne corrompe jamais un fichier.
 - La suppression déplace le fichier dans `workspaces/.trash/` au lieu de l'effacer.
 - Les modèles de démonstration sont dans `templates/`, en lecture seule et versionnés ; `workspaces/` et `exports/` sont ignorés par Git.
-- Le client n'accède au stockage qu'à travers le port `WorkspaceRepository`, implémenté en HTTP par `src/infrastructure/httpWorkspaceRepository.ts`.
+- Le client n'accède au stockage qu'à travers le port `WorkspaceRepository`, implémenté en HTTP par `src/workspaces/infrastructure/httpWorkspaceRepository.ts`.
 
 ## Conséquences
 
