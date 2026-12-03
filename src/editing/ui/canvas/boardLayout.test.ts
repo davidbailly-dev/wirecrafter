@@ -127,10 +127,22 @@ describe('insertionAt — réordonnancement', () => {
             expect(insertion.marker).toEqual({ x: slots[2].x - BOARD_GAP / 2, y: 0, height: 1024 });
         });
 
-        it('moves a board to the end on the placeholder row', () => {
+        it('moves a board to the end on the placeholder row, with the marker where it lands: the end of the last row', () => {
             const insertion = insertionAt(grid, 'b0', 10, grid.ghost.y);
             expect(insertion.index).toBe(7);
-            expect(insertion.marker).toEqual({ x: -BOARD_GAP / 2, y: grid.ghost.y, height: grid.ghost.height });
+            expect(insertion.marker).toEqual({ x: slots[7].x + slots[7].width + BOARD_GAP / 2, y: secondRowY, height: 1024 });
+        });
+
+        it('shows at the start of the next row a board dropped after the last board of a full row', () => {
+            const insertion = insertionAt(grid, 'b7', center(slots[3]) + 1, 0);
+            expect(insertion.index).toBe(4);
+            expect(insertion.marker).toEqual({ x: -BOARD_GAP / 2, y: secondRowY, height: 1024 });
+        });
+
+        it('shows at the end of the previous row a board dropped before the first board of a row', () => {
+            const insertion = insertionAt(grid, 'b0', center(slots[4]) - 1, secondRowY);
+            expect(insertion.index).toBe(3);
+            expect(insertion.marker).toEqual({ x: slots[3].x + slots[3].width + BOARD_GAP / 2, y: 0, height: 1024 });
         });
 
         it('uses the height of the tallest page of the row for the marker', () => {
