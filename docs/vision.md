@@ -1,5 +1,7 @@
 # Vision du produit
 
+> Version 1.0 · 2026-12-03
+
 Ce document fixe le cadre de Wirecrafter : le problème qu'il résout, pour qui, et ce qu'il ne fera pas. Il sert à trancher quand une idée de fonctionnalité se présente. Il évolue rarement, et toujours par une pull request.
 
 ## Le problème
@@ -65,3 +67,9 @@ Ces sujets ne sont pas tranchés. Une décision prise sur l'un d'eux fait l'obje
 - Faut-il proposer d'autres formats d'export (JSON structuré, par exemple) en plus du Markdown ?
 - Wirecrafter doit-il rester un outil à lancer en local, ou être un jour disponible en ligne ?
 - Faut-il pouvoir décrire les liens entre écrans (navigation, parcours) dans l'export ?
+
+## Historique
+
+| Version | Date       | Changements       |
+|---------|------------|-------------------|
+| 1.0     | 2026-12-03 | Première version. |
